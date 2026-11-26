@@ -1,0 +1,51 @@
+---
+---
+
+<section id="about" class="about wrap" aria-labelledby="about-title" data-reveal>
+  <div class="about__inner">
+    <h2 id="about-title" class="about__title">A bit about me</h2>
+    <p class="about__text">
+      From Miskolc, now in Eindhoven. I used to teach kids Python and Godot, and I've picked orders in a warehouse
+      and delivered groceries, which is where half my project ideas come from. I also do a bit of warehouse
+      consulting at <a href="https://www.dommelconsulting.nl/en/">Dommel</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .about__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    border-top: var(--border);
+    padding-block: 64px;
+  }
+
+  .about__title {
+    flex: 1 1 240px;
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .about__text {
+    flex: 2 1 420px;
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  .about__text a {
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    .about__inner {
+      padding-block: 48px;
+    }
+    .about__title {
+      font-size: 34px;
+    }
+  }
+</style>

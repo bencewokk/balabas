@@ -291,3 +291,56 @@ a:hover {
     transition: none !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   Motion — scroll reveals.
+   Anything inside [data-reveal] waits for .is-in (added by the
+   IntersectionObserver in src/scripts/reveal.ts). Only applies when
+   JS runs (html.js) and the visitor hasn't asked for reduced motion,
+   so no-JS and reduced-motion visitors get the finished, static page.
+   --------------------------------------------------------------- */
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) rotate(var(--r, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] .cut {
+    opacity: 0;
+  }
+
+  .js [data-reveal].is-in .cut {
+    animation: drop 0.6s var(--ease-drop) var(--delay, 0.1s) both;
+  }
+
+  .js [data-reveal] .marker path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .js [data-reveal].is-in .marker path {
+    animation: draw 1s 0.7s forwards;
+  }
+
+  .js [data-reveal] .hl::before {
+    transform: scaleX(0) skewX(-8deg);
+  }
+
+  .js [data-reveal].is-in .hl::before {
+    animation: wipe 0.5s 0.35s both;
+  }
+
+  .js [data-reveal] .note {
+    opacity: 0;
+  }
+
+  .js [data-reveal].is-in .note {
+    animation: fade 0.4s 0.8s both;
+  }
+}

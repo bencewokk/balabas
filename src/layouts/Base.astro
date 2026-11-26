@@ -1,8 +1,13 @@
 ---
-import '@fontsource/libre-franklin/400.css';
-import '@fontsource/libre-franklin/600.css';
-import '@fontsource/libre-franklin/800.css';
-import '@fontsource/caveat/600.css';
+// Latin + Latin Extended only (covers Hungarian and Dutch). Browsers fetch a subset only if a page uses it.
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-ext-400.css';
+import '@fontsource/libre-franklin/latin-600.css';
+import '@fontsource/libre-franklin/latin-ext-600.css';
+import '@fontsource/libre-franklin/latin-800.css';
+import '@fontsource/libre-franklin/latin-ext-800.css';
+import '@fontsource/caveat/latin-600.css';
+import '@fontsource/caveat/latin-ext-600.css';
 import '../styles/global.css';
 // Preload the heading weight so the big name doesn't reflow late.
 import franklin800 from '@fontsource/libre-franklin/files/libre-franklin-latin-800-normal.woff2?url';
@@ -53,5 +58,8 @@ const ogImage = new URL('/og.png', Astro.site);
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      import '../scripts/reveal.ts';
+    </script>
   </body>
 </html>

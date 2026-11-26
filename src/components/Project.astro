@@ -1,0 +1,254 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import { obfuscatedLink } from '../lib/obfuscate';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project: p, index } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+const flip = index % 2 === 1;
+const noteTilt = index % 2 === 0 ? -2 : 2;
+const titleId = `project-${p.id}`;
+---
+
+<article
+  class:list={['project', { 'project--flip': flip }]}
+  aria-labelledby={titleId}
+  data-reveal
+  style={`--accent: ${p.accent}; --accent-text: ${p.accentText}`}
+>
+  <div class="project__media">
+    <div class="cutout cut" style={`--r: ${p.tilt}deg; --delay: ${0.1 + index * 0.05}s`}>
+      <div class="frame">
+        {
+          p.media.kind === 'image' ? (
+            <Image
+              src={p.media.src}
+              alt={p.media.alt}
+              widths={[480, 720, 960, 1200]}
+              sizes="(max-width: 860px) calc(100vw - 88px), 480px"
+              class="frame__img"
+            />
+          ) : (
+            <div class="chat" role="img" aria-label={p.media.label}>
+              {p.media.messages.map((m) => (
+                <p class:list={['chat__msg', `chat__msg--${m.from}`]}>{m.text}</p>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        p.circled && (
+          <svg
+            class="marker project__circle"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 400 300"
+            preserveAspectRatio="none"
+          >
+            <path
+              pathLength="1"
+              d="M200 12 C340 0 395 90 380 170 C365 260 220 300 110 280 C20 262 0 170 30 100 C60 30 150 10 230 16"
+            />
+          </svg>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="project__body">
+    <p class="project__kicker">{num} — {p.kicker}</p>
+    <h3 class="project__title" id={titleId}>
+      {p.highlightTitle ? <span class="hl">{p.title}</span> : p.title}
+    </h3>
+    <p class="project__desc">{p.description}</p>
+
+    <ul class="project__tags" aria-label="Built with">
+      {p.tags.map((t) => <li class="chip">{t}</li>)}
+    </ul>
+
+    {
+      p.links && p.links.length > 0 && (
+        <div class="project__links">
+          {p.links.map((l) => {
+            const cls = l.style === 'text' ? 'textlink' : 'btn';
+            return l.href.startsWith('mailto:') ? (
+              <Fragment set:html={obfuscatedLink(l.href, l.label, cls)} />
+            ) : (
+              <a class={cls} href={l.href}>
+                {l.label}
+              </a>
+            );
+          })}
+        </div>
+      )
+    }
+
+    {p.note && <p class="note project__note" style={`--tilt: ${noteTilt}deg`}>{p.note}</p>}
+  </div>
+</article>
+
+<style>
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px 64px;
+  }
+
+  .project--flip .project__media {
+    order: 2;
+  }
+
+  /* ---- cutout + media ---- */
+  .project__media {
+    position: relative;
+  }
+
+  .cutout {
+    position: relative;
+  }
+
+  .frame {
+    border: var(--border-thin);
+    background: var(--accent);
+    overflow: hidden;
+  }
+
+  .frame__img {
+    width: 100%;
+    height: auto;
+  }
+
+  .chat {
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .chat__msg {
+    max-width: 280px;
+    padding: 8px 12px;
+    border: var(--border-thin);
+  }
+
+  .chat__msg--bot {
+    background: var(--white);
+    color: var(--ink);
+    align-self: flex-start;
+  }
+
+  .chat__msg--me {
+    background: var(--ink);
+    color: var(--white);
+    align-self: flex-end;
+  }
+
+  .project__circle {
+    position: absolute;
+    inset: -30px;
+    width: calc(100% + 60px);
+    height: calc(100% + 60px);
+    max-width: none;
+  }
+
+  /* ---- text ---- */
+  .project__kicker {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent-text);
+  }
+
+  .project__title {
+    margin: 8px 0 16px;
+    font-size: 56px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -2px;
+  }
+
+  .project__desc {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .project__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 24px;
+  }
+
+  .project__links :global(.textlink) {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .project__note {
+    margin-top: 22px;
+  }
+
+  /* ---- stacking ---- */
+  @media (max-width: 860px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+
+    .project--flip .project__media {
+      order: 0;
+    }
+
+    .project__media {
+      max-width: 560px;
+      /* leave room for the hard shadow + tilt */
+      margin-right: 10px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .project__title {
+      font-size: 44px;
+      letter-spacing: -1.5px;
+    }
+
+    .project__desc {
+      font-size: 17px;
+    }
+
+    .chat {
+      min-height: 200px;
+      padding: 18px;
+      font-size: 13px;
+    }
+
+    .project__circle {
+      inset: -18px;
+      width: calc(100% + 36px);
+      height: calc(100% + 36px);
+    }
+  }
+</style>

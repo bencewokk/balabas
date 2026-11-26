@@ -1,0 +1,60 @@
+---
+import { site } from '../data/site';
+import { obfuscatedLink } from '../lib/obfuscate';
+---
+
+<footer id="contact" class="contact wrap" data-reveal>
+  <div class="contact__inner">
+    <h2 class="contact__title">Say <span class="hl">hi</span>.</h2>
+    <ul class="contact__links">
+      <li><Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true)} /></li>
+      <li><a href={site.github}>GitHub</a></li>
+      <li><a href={site.linkedin}>LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .contact__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    border-top: var(--border);
+    padding-block: 48px 64px;
+  }
+
+  .contact__title {
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* Bigger tap targets on phones */
+  .contact__links :global(a) {
+    display: inline-block;
+    padding-block: 6px;
+  }
+
+  @media (max-width: 480px) {
+    .contact__title {
+      font-size: 40px;
+    }
+    .contact__links {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+</style>

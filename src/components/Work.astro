@@ -1,0 +1,25 @@
+---
+import Project from './Project.astro';
+import { projects } from '../data/projects';
+---
+
+<section id="work" class="work wrap" aria-labelledby="work-title">
+  <h2 id="work-title" class="visually-hidden">Work</h2>
+  {projects.map((project, index) => <Project project={project} index={index} />)}
+</section>
+
+<style>
+  .work {
+    display: flex;
+    flex-direction: column;
+    gap: 120px;
+    padding-bottom: 120px;
+  }
+
+  @media (max-width: 860px) {
+    .work {
+      gap: 96px;
+      padding-bottom: 96px;
+    }
+  }
+</style>
