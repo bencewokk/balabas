@@ -1,0 +1,57 @@
+---
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<nav class="nav wrap" aria-label="Main">
+  <a class="nav__home" href="#top">balabas.be</a>
+  <ul class="nav__links">
+    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 28px;
+  }
+
+  .nav a {
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    text-decoration-line: underline;
+  }
+
+  .nav__home {
+    font-weight: 800;
+    font-size: 18px;
+  }
+
+  .nav__links {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 400px) {
+    .nav {
+      padding-block: 20px;
+    }
+    .nav__links {
+      gap: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+---
+
+<header id="top" class="hero wrap">
+  <p class="hero__hello note" style="--tilt: -2deg">szia, hi, hoi</p>
+
+  <h1 class="hero__name">Balabás <span class="hl">Bence</span></h1>
+
+  <div class="hero__domain">
+    <p class="note">Balabás Be(nce) → balabas.be</p>
+    <svg class="marker hero__arrow" aria-hidden="true" viewBox="0 0 220 120" focusable="false">
+      <path pathLength="1" d="M10 100 C60 105 120 80 150 40 M132 44 L152 36 L156 58"></path>
+    </svg>
+  </div>
+
+  <p class="hero__intro">
+    Hungarian, studying Industrial Engineering at TU/e, and building stuff on the side. Here are the three
+    things I'm proudest of.
+  </p>
+</header>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: 72px;
+    padding-bottom: 96px;
+  }
+
+  .hero__hello {
+    margin-bottom: 12px;
+    font-size: 28px;
+    animation: rise 0.5s both;
+  }
+
+  .hero__name {
+    font-size: clamp(3.5rem, 2rem + 8vw, 7rem);
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    animation: rise 0.6s var(--ease-pop) both;
+  }
+
+  .hero__name .hl::before {
+    animation: wipe 0.5s 0.6s both;
+  }
+
+  .hero__intro {
+    margin-top: 28px;
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.5;
+    animation: rise 0.5s 1s both;
+  }
+
+  /* The domain pun sits top-right on wide screens, arrow pointing back at the name. */
+  .hero__domain {
+    position: absolute;
+    right: var(--gutter);
+    top: 80px;
+    width: 260px;
+    animation: fade 0.4s 1.2s both;
+  }
+
+  .hero__domain .note {
+    --tilt: 4deg;
+    font-size: 24px;
+    text-align: right;
+    transform-origin: right center;
+  }
+
+  .hero__arrow {
+    width: 220px;
+    height: 120px;
+    margin-left: auto;
+    margin-top: 2px;
+  }
+
+  .hero__arrow path {
+    stroke-dasharray: 1;
+    animation: draw 1s 1.4s both;
+  }
+
+  /* Below ~760px the name needs the full width, so the note drops into the flow
+     right under the name and the arrow flips to point up at it. */
+  @media (max-width: 760px) {
+    .hero {
+      padding-top: 40px;
+      padding-bottom: 72px;
+    }
+
+    .hero__intro {
+      font-size: 19px;
+    }
+
+    .hero__domain {
+      position: relative;
+      right: auto;
+      top: auto;
+      width: auto;
+      margin-top: 22px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .hero__domain .note {
+      --tilt: -3deg;
+      order: 2;
+      text-align: left;
+      transform-origin: left center;
+      padding-bottom: 6px;
+    }
+
+    .hero__arrow {
+      order: 1;
+      flex: none;
+      width: 72px;
+      height: 64px;
+      margin: 0;
+      transform: scaleX(-1) rotate(-25deg);
+    }
+  }
+</style>
