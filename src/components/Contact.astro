@@ -7,7 +7,12 @@ import { obfuscatedLink } from '../lib/obfuscate';
   <div class="contact__inner">
     <h2 class="contact__title">Say <span class="hl">hi</span>.</h2>
     <ul class="contact__links">
-      <li><Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true)} /></li>
+      <li class="copy" data-copy-holder>
+        <Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true, { 'data-copy-email': '' })} />
+        <span class="note copy__note" aria-hidden="true">copied!</span>
+        <span class="visually-hidden" id="copy-email-hint">Copies the address to your clipboard</span>
+        <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+      </li>
       <li><a href={site.github}>GitHub</a></li>
       <li><a href={site.linkedin}>LinkedIn</a></li>
     </ul>
@@ -48,12 +53,63 @@ import { obfuscatedLink } from '../lib/obfuscate';
     padding-block: 6px;
   }
 
+  /* "copied!" scribble that pops up over the address */
+  .copy {
+    position: relative;
+  }
+
+  .copy__note {
+    position: absolute;
+    right: -14px;
+    bottom: 100%;
+    margin-bottom: -2px;
+    font-size: 26px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(-8deg) scale(0.6);
+    transform-origin: left bottom;
+  }
+
+  .copy.is-copied .copy__note {
+    animation: copied 2.2s var(--ease-pop) both;
+  }
+
+  @keyframes copied {
+    0% {
+      opacity: 0;
+      transform: rotate(-14deg) scale(0.6);
+    }
+    12%,
+    80% {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(-8deg) scale(1) translateY(-6px);
+    }
+  }
+
+  /* Reduced motion: no animation (global rule), so just show it while copied. */
+  @media (prefers-reduced-motion: reduce) {
+    .copy.is-copied .copy__note {
+      opacity: 1;
+      transform: rotate(-8deg);
+    }
+  }
+
   @media (max-width: 480px) {
+    .copy__note {
+      right: 0;
+    }
+
     .contact__title {
       font-size: 40px;
     }
     .contact__links {
       flex-direction: column;
+      align-items: flex-start; /* rows hug their text, so "copied!" sits right above the email */
       gap: 4px;
     }
   }

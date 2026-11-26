@@ -6,29 +6,79 @@ const links = [
 ];
 ---
 
-<nav class="nav wrap" aria-label="Main">
-  <a class="nav__home" href="#top">balabas.be</a>
-  <ul class="nav__links">
-    {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-  </ul>
-</nav>
+<div class="site-nav" data-nav>
+  <nav class="nav wrap" aria-label="Main">
+    <a class="nav__home" href="#top">balabas.be</a>
+
+    <div class="nav__right">
+      <!-- The yellow bar (::before) is moved under the active section's link by nav.ts -->
+      <ul class="nav__links" data-nav-links>
+        {links.map((l) => <li><a href={l.href} data-section={l.href.slice(1)}>{l.label}</a></li>)}
+      </ul>
+
+      <!-- Tools need JS, so they only show once it runs (html.js) -->
+      <div class="nav__tools">
+        <button
+          type="button"
+          class="tool"
+          data-doodle-toggle
+          aria-pressed="false"
+          aria-label="Doodle mode"
+          title="Doodle on the page (D)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="tool__tip" d="M4 15.5v4.5h4.5z"></path>
+            <path d="M15 4.5l4.5 4.5L9 19.5H4.5V15z M12.5 7l4.5 4.5"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="tool"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Blueprint mode"
+          title="Lights off: blueprint mode"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 16.5c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7z"></path>
+            <path d="M9.5 19.5h5 M10.5 22h3"></path>
+            <path class="tool__rays" d="M12 .5v1 M3 3l.8.8 M21 3l-.8.8 M.5 10h1.2 M22.3 10h1.2"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+</div>
 
 <style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 3px solid transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  /* Once the page scrolls, the nav becomes a solid paper strip with an ink edge. */
+  .site-nav.is-stuck {
+    background: var(--paper);
+    border-bottom-color: var(--ink);
+  }
+
   .nav {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding-block: 28px;
+    gap: 10px 16px;
+    min-height: calc(var(--nav-h) - 3px);
+    padding-block: 14px;
   }
 
   .nav a {
     text-decoration: none;
-  }
-
-  .nav a:hover {
-    text-decoration-line: underline;
   }
 
   .nav__home {
@@ -36,7 +86,20 @@ const links = [
     font-size: 18px;
   }
 
+  .nav__home:hover {
+    text-decoration-line: underline;
+  }
+
+  .nav__right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* ---- section links + sliding highlighter ---- */
   .nav__links {
+    position: relative;
+    isolation: isolate;
     display: flex;
     gap: 24px;
     margin: 0;
@@ -46,12 +109,135 @@ const links = [
     font-weight: 600;
   }
 
-  @media (max-width: 400px) {
+  .nav__links::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    bottom: 3px;
+    height: 9px;
+    width: var(--hl-w, 0px);
+    background: var(--highlight);
+    transform: translateX(var(--hl-x, 0px)) skewX(-8deg);
+    transition:
+      transform 0.45s var(--ease-pop),
+      width 0.45s var(--ease-pop);
+  }
+
+  .nav__links a {
+    display: inline-block;
+    padding: 4px 4px;
+    margin: 0 -4px;
+  }
+
+  .nav__links a:hover {
+    text-decoration-line: underline;
+  }
+
+  .nav__links a[aria-current='true'] {
+    text-decoration: none;
+  }
+
+  /* ---- tool buttons ---- */
+  .nav__tools {
+    display: none;
+    gap: 8px;
+  }
+
+  :global(.js) .nav__tools {
+    display: flex;
+  }
+
+  .tool {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: var(--border-thin);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease;
+  }
+
+  .tool:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
+  .tool:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--shadow-ink);
+  }
+
+  .tool[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tool svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tool .tool__tip {
+    fill: var(--marker);
+    stroke: none;
+  }
+
+  /* The lamp's light rays only show while it's "on" (paper mode). */
+  .tool[aria-pressed='true'] .tool__rays {
+    display: none;
+  }
+
+  /* Phones: everything on one row down to ~370px (below that it wraps). */
+  @media (max-width: 520px) {
     .nav {
-      padding-block: 20px;
+      padding-block: 10px;
+      gap: 8px 10px;
     }
+
+    .nav__home {
+      font-size: 15px;
+    }
+
+    .nav__right {
+      gap: 10px;
+    }
+
     .nav__links {
-      gap: 16px;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .nav__tools {
+      gap: 6px;
+    }
+
+    .tool {
+      width: 30px;
+      height: 30px;
+      box-shadow: 2px 2px 0 var(--shadow-ink);
+    }
+
+    .tool svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__links::before {
+      transition: none;
     }
   }
 </style>

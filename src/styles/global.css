@@ -7,6 +7,8 @@
   --grid: #e6dfd0;
   --ink: #1b1b1b;
   --white: #fff;
+  --card: #fff; /* cutout + chip fill */
+  --shadow-ink: #1b1b1b; /* colour of hard offset shadows */
   --marker: #e0402f; /* 3.67:1 on paper -> only for large text (>=24px) + strokes */
   --highlight: #ffd43b;
 
@@ -25,8 +27,11 @@
   /* shape */
   --border: 3px solid var(--ink);
   --border-thin: 2px solid var(--ink);
-  --shadow: 10px 10px 0 var(--ink); /* hard offset, never blurred */
-  --shadow-sm: 6px 6px 0 var(--ink);
+  --shadow: 10px 10px 0 var(--shadow-ink); /* hard offset, never blurred */
+  --shadow-sm: 6px 6px 0 var(--shadow-ink);
+  --shadow-xs: 3px 3px 0 var(--shadow-ink);
+
+  --nav-h: 76px; /* sticky nav height, used for anchor offsets */
 
   /* layout */
   --max: 1080px;
@@ -37,11 +42,34 @@
   --ease-drop: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
+@media (max-width: 520px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
+
 @media (max-width: 480px) {
   :root {
     --gutter: 20px;
-    --shadow: 7px 7px 0 var(--ink);
+    --shadow: 7px 7px 0 var(--shadow-ink);
   }
+}
+
+/* ---------------------------------------------------------------
+   Blueprint mode ("lights off"). Toggled from the nav lamp; the choice is
+   stored in localStorage and applied by an inline script before paint.
+   All pairings checked for AA (chalk on blue 9.8:1, notes 5:1).
+   --------------------------------------------------------------- */
+:root[data-theme='blueprint'] {
+  color-scheme: dark;
+  --paper: #1c3a6b;
+  --grid: #2b4d84;
+  --grid-major: #3a5d96;
+  --ink: #f2efe6; /* chalk */
+  --card: #244781;
+  --shadow-ink: #0d1f3f;
+  --marker: #ff8f7a; /* pink chalk */
+  --highlight: #b93c0b;
 }
 
 /* ---------------------------------------------------------------
@@ -57,7 +85,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
 }
 
 body {
@@ -69,6 +97,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 28px 28px;
   color: var(--ink);
+  position: relative; /* doodle layer is positioned against the whole page */
   font-family: var(--font-sans);
   font-size: 18px;
   line-height: 1.6;
@@ -195,7 +224,7 @@ a:hover {
 .chip {
   display: inline-block;
   border: var(--border-thin);
-  background: var(--white);
+  background: var(--card);
   padding: 4px 10px;
   font-size: 13px;
   font-weight: 600;
@@ -225,7 +254,7 @@ a:hover {
 
 /* Cutout card: white, ink border, hard offset shadow, slight tilt */
 .cutout {
-  background: var(--white);
+  background: var(--card);
   border: var(--border);
   box-shadow: var(--shadow);
   padding: 20px;
@@ -277,6 +306,27 @@ a:hover {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+/* Blueprint paper also gets major grid lines every 5 squares. */
+:root[data-theme='blueprint'] body {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    140px 140px,
+    140px 140px,
+    28px 28px,
+    28px 28px;
+}
+
+/* Theme switch: the new theme sweeps in as a circle from the lamp (see theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -336,11 +386,120 @@ a:hover {
     animation: wipe 0.5s 0.35s both;
   }
 
-  .js [data-reveal] .note {
+  .js [data-reveal] .note:not(.copy__note) {
     opacity: 0;
   }
 
-  .js [data-reveal].is-in .note {
+  .js [data-reveal].is-in .note:not(.copy__note) {
     animation: fade 0.4s 0.8s both;
   }
+}
+
+/* ---------------------------------------------------------------
+   Doodle mode (src/scripts/doodle.ts)
+   --------------------------------------------------------------- */
+.doodle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.is-doodling .doodle {
+  pointer-events: auto;
+  touch-action: none; /* on phones, finger = marker until you tap Done */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15 4.5l4.5 4.5L9 19.5H4.5V15z' fill='white' stroke='%231b1b1b' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M3.5 15.5v5h5z' fill='%23e0402f'/%3E%3C/svg%3E")
+      4 20,
+    crosshair;
+}
+
+.is-doodling body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.doodle__stroke {
+  fill: none;
+  stroke: var(--marker);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.doodle-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 70;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: min(580px, calc(100vw - 32px));
+  padding: 12px 14px;
+  background: var(--card);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  line-height: 1.4;
+  transform: translateX(-50%) rotate(-1deg);
+}
+
+.is-doodling .doodle-bar {
+  display: flex;
+  animation: bar-in 0.35s var(--ease-pop) both;
+}
+
+@keyframes bar-in {
+  from {
+    transform: translateX(-50%) translateY(140%) rotate(-1deg);
+  }
+}
+
+.doodle-bar__keys {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  .doodle-bar__keys {
+    display: none;
+  }
+}
+
+.doodle-bar kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  border: 1.5px solid var(--ink);
+  padding: 0 4px;
+}
+
+.doodle-bar__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.doodle-bar button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: var(--border-thin);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.doodle-bar button.is-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.doodle-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

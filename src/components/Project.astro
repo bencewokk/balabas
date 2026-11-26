@@ -144,14 +144,14 @@ const titleId = `project-${p.id}`;
   }
 
   .chat__msg--bot {
-    background: var(--white);
+    background: var(--card);
     color: var(--ink);
     align-self: flex-start;
   }
 
   .chat__msg--me {
     background: var(--ink);
-    color: var(--white);
+    color: var(--card);
     align-self: flex-end;
   }
 
@@ -169,6 +169,11 @@ const titleId = `project-${p.id}`;
     font-weight: 600;
     letter-spacing: 2px;
     color: var(--accent-text);
+  }
+
+  /* On blueprint paper, a lightened accent (6:1+ on the blue) */
+  :global([data-theme='blueprint']) .project__kicker {
+    color: color-mix(in srgb, var(--accent) 45%, white);
   }
 
   .project__title {

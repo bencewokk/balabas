@@ -52,14 +52,26 @@ const ogImage = new URL('/og.png', Astro.site);
 
     <link rel="preload" href={franklin800} as="font" type="font/woff2" crossorigin />
 
-    <!-- Flags that JS runs, so scroll reveals can hide content without breaking no-JS visitors. -->
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <!-- Runs before paint: flags JS (so reveals can hide content safely) and
+         applies a saved blueprint theme without a flash of paper. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          if (localStorage.getItem('theme') === 'blueprint') {
+            root.dataset.theme = 'blueprint';
+            document.querySelector('meta[name="theme-color"]').content = '#1C3A6B';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <script>
-      import '../scripts/reveal.ts';
+      import '../scripts/main.ts';
     </script>
   </body>
 </html>

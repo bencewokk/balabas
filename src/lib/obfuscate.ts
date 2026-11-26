@@ -5,8 +5,20 @@ export const toEntities = (s: string): string =>
 const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Raw HTML for an anchor whose href (and optionally label) is entity-encoded. */
-export function obfuscatedLink(href: string, label: string, className = '', encodeLabel = false): string {
+/**
+ * Raw HTML for an anchor whose href (and optionally label) is entity-encoded.
+ * `attrs` are extra attribute names/values, e.g. { 'data-copy-email': '' }.
+ */
+export function obfuscatedLink(
+  href: string,
+  label: string,
+  className = '',
+  encodeLabel = false,
+  attrs: Record<string, string> = {},
+): string {
   const cls = className ? ` class="${className}"` : '';
-  return `<a href="${toEntities(href)}"${cls}>${encodeLabel ? toEntities(label) : escapeHtml(label)}</a>`;
+  const extra = Object.entries(attrs)
+    .map(([k, v]) => ` ${k}="${escapeHtml(v)}"`)
+    .join('');
+  return `<a href="${toEntities(href)}"${cls}${extra}>${encodeLabel ? toEntities(label) : escapeHtml(label)}</a>`;
 }
