@@ -4,22 +4,48 @@ import { projects } from '../data/projects';
 ---
 
 <section id="work" class="work wrap" aria-labelledby="work-title">
-  <h2 id="work-title" class="visually-hidden">Work</h2>
-  {projects.map((project, index) => <Project project={project} index={index} />)}
+  <h2 id="work-title" class="work__title">Three things I'm proudest of</h2>
+  <div class="work__list">
+    {projects.map((project, index) => <Project project={project} index={index} />)}
+  </div>
 </section>
 
 <style>
   .work {
+    padding-bottom: 120px;
+  }
+
+  .work__title {
+    border-top: var(--border);
+    padding-top: 64px;
+    margin-bottom: 72px;
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .work__list {
     display: flex;
     flex-direction: column;
     gap: 120px;
-    padding-bottom: 120px;
   }
 
   @media (max-width: 860px) {
     .work {
-      gap: 96px;
       padding-bottom: 96px;
+    }
+
+    .work__list {
+      gap: 96px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .work__title {
+      padding-top: 48px;
+      margin-bottom: 56px;
+      font-size: 34px;
     }
   }
 </style>

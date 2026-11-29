@@ -1,21 +1,43 @@
 ---
+import QRCode from 'qrcode';
 import { site } from '../data/site';
 import { obfuscatedLink } from '../lib/obfuscate';
+
+// LinkedIn QR, rendered to SVG at build time (no client JS). Always dark-on-white,
+// even in blueprint mode, because phone scanners struggle with inverted codes.
+const qrSvg = (
+  await QRCode.toString(site.linkedin, {
+    type: 'svg',
+    margin: 0,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#1b1b1bff', light: '#ffffffff' },
+  })
+).replace('<svg ', '<svg class="qr__code" role="img" aria-label="QR code that opens my LinkedIn profile" ');
 ---
 
 <footer id="contact" class="contact wrap" data-reveal>
   <div class="contact__inner">
-    <h2 class="contact__title">Say <span class="hl">hi</span>.</h2>
-    <ul class="contact__links">
-      <li class="copy" data-copy-holder>
-        <Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true, { 'data-copy-email': '' })} />
-        <span class="note copy__note" aria-hidden="true">copied!</span>
-        <span class="visually-hidden" id="copy-email-hint">Copies the address to your clipboard</span>
-        <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-      </li>
-      <li><a href={site.github}>GitHub</a></li>
-      <li><a href={site.linkedin}>LinkedIn</a></li>
-    </ul>
+    <div class="contact__main">
+      <h2 class="contact__title">Say <span class="hl">hi</span>.</h2>
+      <ul class="contact__links">
+        <li class="copy" data-copy-holder>
+          <Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true, { 'data-copy-email': '' })} />
+          <span class="note copy__note" aria-hidden="true">copied!</span>
+          <span class="visually-hidden" id="copy-email-hint">Copies the address to your clipboard</span>
+          <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+        </li>
+        <li><a href={site.github}>GitHub</a></li>
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+      </ul>
+    </div>
+
+    <!-- Desktop only: on a phone you'd just tap the LinkedIn link -->
+    <figure class="qr">
+      <div class="cutout cut qr__card" style="--r: 3deg; --delay: 0.2s">
+        <Fragment set:html={qrSvg} />
+      </div>
+      <figcaption class="note qr__note" style="--tilt: -4deg">LinkedIn, straight to your phone</figcaption>
+    </figure>
   </div>
 </footer>
 
@@ -25,35 +47,68 @@ import { obfuscatedLink } from '../lib/obfuscate';
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 24px;
+    gap: 48px;
     border-top: var(--border);
-    padding-block: 48px 64px;
+    padding-block: 112px 136px;
   }
 
   .contact__title {
-    font-size: 32px;
-    line-height: 1.2;
+    font-size: clamp(3rem, 2rem + 4vw, 4.75rem);
+    line-height: 1;
     font-weight: 800;
+    letter-spacing: -0.03em;
   }
 
   .contact__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 24px;
-    margin: 0;
+    gap: 12px 32px;
+    margin: 40px 0 0;
     padding: 0;
     list-style: none;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
   }
 
-  /* Bigger tap targets on phones */
+  /* Bigger tap targets */
   .contact__links :global(a) {
     display: inline-block;
     padding-block: 6px;
   }
 
-  /* "copied!" scribble that pops up over the address */
+  /* ---- LinkedIn QR cutout ---- */
+  .qr {
+    margin: 0 24px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .qr__card {
+    background: #fff; /* stays white in blueprint mode so it scans */
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .qr__card :global(.qr__code) {
+    display: block;
+    width: 148px;
+    height: 148px;
+  }
+
+  .qr__note {
+    font-size: 24px;
+    text-align: center;
+  }
+
+  @media (max-width: 860px), (hover: none) {
+    .qr {
+      display: none;
+    }
+  }
+
+  /* ---- "copied!" scribble that pops up over the address ---- */
   .copy {
     position: relative;
   }
@@ -100,17 +155,19 @@ import { obfuscatedLink } from '../lib/obfuscate';
   }
 
   @media (max-width: 480px) {
-    .copy__note {
-      right: 0;
+    .contact__inner {
+      padding-block: 80px 104px;
     }
 
-    .contact__title {
-      font-size: 40px;
-    }
     .contact__links {
       flex-direction: column;
       align-items: flex-start; /* rows hug their text, so "copied!" sits right above the email */
-      gap: 4px;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .copy__note {
+      right: 0;
     }
   }
 </style>
