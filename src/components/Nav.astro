@@ -199,44 +199,55 @@ const links = [
     display: none;
   }
 
-  /* Phones: everything on one row down to ~370px (below that it wraps). */
+  /* Phones: an intentional two-row layout (logo + tools, then links), so it
+     never wraps by accident when the phone's text size is bumped up. The strip
+     slides away while you scroll down and comes back when you scroll up. */
   @media (max-width: 520px) {
-    .nav {
-      padding-block: 10px;
-      gap: 8px 10px;
+    .site-nav {
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.3s ease;
     }
 
-    .nav__home {
-      font-size: 15px;
+    .site-nav.is-hidden {
+      transform: translateY(-100%);
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'home tools'
+        'links links';
+      gap: 6px 12px;
+      padding-block: 10px 8px;
     }
 
     .nav__right {
-      gap: 10px;
+      display: contents;
     }
 
-    .nav__links {
-      gap: 12px;
-      font-size: 14px;
+    .nav__home {
+      grid-area: home;
+      font-size: 17px;
     }
 
     .nav__tools {
-      gap: 6px;
+      grid-area: tools;
+      gap: 8px;
     }
 
-    .tool {
-      width: 30px;
-      height: 30px;
-      box-shadow: 2px 2px 0 var(--shadow-ink);
-    }
-
-    .tool svg {
-      width: 19px;
-      height: 19px;
+    .nav__links {
+      grid-area: links;
+      gap: 20px;
+      font-size: 15px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav__links::before {
+    .nav__links::before,
+    .site-nav {
       transition: none;
     }
   }

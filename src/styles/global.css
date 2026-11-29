@@ -44,7 +44,7 @@
 
 @media (max-width: 520px) {
   :root {
-    --nav-h: 64px;
+    --nav-h: 92px; /* two-row nav on phones */
   }
 }
 

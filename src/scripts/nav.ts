@@ -30,9 +30,18 @@ export function initNav() {
     list.style.setProperty('--hl-w', `${l.width}px`);
   };
 
+  // Phones only (CSS decides): hide the strip while scrolling down, show it on the way up.
+  let lastY = window.scrollY;
+
   const update = () => {
     queued = false;
-    nav.classList.toggle('is-stuck', window.scrollY > 4);
+    const y = window.scrollY;
+    nav.classList.toggle('is-stuck', y > 4);
+    if (Math.abs(y - lastY) > 6) {
+      const doodling = document.documentElement.classList.contains('is-doodling');
+      nav.classList.toggle('is-hidden', y > lastY && y > 160 && !doodling);
+      lastY = y;
+    }
 
     // Active = last section whose top has passed 40% of the viewport.
     const line = window.innerHeight * 0.4;
@@ -74,6 +83,8 @@ export function initNav() {
   for (const ev of ['wheel', 'touchstart', 'keydown'] as const) {
     window.addEventListener(ev, unpin, { passive: true });
   }
+
+  nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', () => {
