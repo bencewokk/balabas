@@ -46,48 +46,65 @@ This rewrites `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and `o
 
 ## Deploy
 
-It's a plain static build: the output is `dist/`, there are no environment variables and no server.
+The site is hosted on **Vercel** and lives at **https://balabas.be**.
 
-### Option A: Cloudflare Pages (recommended)
+It's a plain static build: the output is `dist/`, with no environment variables and no server.
 
-1. Push this repo to GitHub.
-2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, then pick the repo.
-3. Build settings:
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Node version comes from `.nvmrc`. If the build complains, add the env var `NODE_VERSION = 22`.
-4. Deploy. You get a `*.pages.dev` URL, and every push to `main` redeploys. Other branches get preview URLs.
+### How deploys work
 
-`public/_headers` sets long-lived caching for hashed assets in `/_astro/`.
+- **Push to `main` and it's live.** Vercel builds and deploys production automatically, usually in under a minute. Progress shows under the project's **Deployments** tab.
+- **Other branches get preview URLs.** Every push to a non-`main` branch gets its own `*.vercel.app` link, which is handy for checking a change before merging.
+- **`balabas-tau.vercel.app`** always serves the latest production build, even if the domain's DNS is broken.
+- **Settings are auto-detected:** framework Astro, build command `npm run build`, output `dist`. Node comes from `.nvmrc`.
+- **Headers:** `vercel.json` sets long-lived caching for the hashed files in `/_astro/`, plus a couple of basic security headers.
 
-### Option B: Vercel
+### Setting it up from scratch
 
-1. vercel.com → **Add New… → Project** → import the repo. Astro is auto-detected (build `npm run build`, output `dist`).
-2. Deploy. `vercel.json` applies the same caching headers.
+Only needed if the Vercel project is ever deleted or moved:
 
-## Pointing balabas.be at it
+1. vercel.com → **Add New… → Project** → import `bencewokk/balabas` → **Deploy**. Nothing needs configuring.
+2. **Settings → Domains** → add `balabas.be` and `www.balabas.be`:
+   - `balabas.be` → **Connect to an environment: Production**
+   - `www.balabas.be` → **Redirect to `balabas.be`** (308)
+   - Set the apex up first, then the redirect, or Vercel may complain about a redirect loop.
+3. Point DNS at Vercel (next section).
 
-`.be` domains are registered through a registrar (e.g. Combell, one.com, Versio). You only need to change DNS there.
+## The domain
 
-### With Cloudflare Pages
+`balabas.be` is registered at **Above.com**, and Above's own DNS hosting serves its records.
 
-The cleanest route is to let Cloudflare run DNS for the domain. Apex domains (`balabas.be` without `www`) on Pages need it.
+| Thing | Value |
+| --- | --- |
+| Registrar | Above.com (registered 2026-11-29, renews yearly) |
+| Nameservers | `dns1.abovedomains.com`, `dns2.abovedomains.com` |
+| A record | `@` → `216.198.79.1` |
+| CNAME record | `www` → `ca6db9394303a399.vercel-dns-017.com` |
 
-1. Cloudflare dashboard → **Add a domain** → `balabas.be` → Free plan. Cloudflare imports your existing records. Keep any MX records if you have email on the domain.
-2. Cloudflare shows two nameservers. At your registrar, replace the domain's nameservers with those two. `.be` changes usually go through within an hour, but it can take up to 24h.
-3. Once the zone is active: **Workers & Pages** → your project → **Custom domains** → **Set up a custom domain** → `balabas.be`. Cloudflare adds the DNS record and HTTPS certificate itself.
-4. Add `www.balabas.be` the same way. Then, so there's one canonical address, add a redirect: zone → **Rules** → **Redirect Rules** → create a rule with *Hostname equals `www.balabas.be`* → *Dynamic redirect* to `concat("https://balabas.be", http.request.uri.path)`, status **301**.
+The A and CNAME values come from Vercel (**Settings → Domains**, under each domain). If Vercel ever shows different values there, update them at Above.
 
-### With Vercel
+### Changing DNS records at Above.com
 
-1. Project → **Settings** → **Domains** → add `balabas.be` and `www.balabas.be` (Vercel offers to redirect `www` to the apex; accept).
-2. Vercel shows the exact records to create. At your registrar's DNS panel, that's normally:
-   - `balabas.be` → **A** record → the IP Vercel shows (historically `76.76.21.21`)
-   - `www` → **CNAME** → the target Vercel shows (e.g. `cname.vercel-dns.com`)
-3. Wait for Vercel to mark both domains as valid. HTTPS is automatic.
+1. **Manage Domains** → click `balabas.be` → **Advanced Settings (DNS Hosting) → Edit**.
+2. Use the **DNS Zone Info** table and its **Add Records** button. Do *not* use the "Host Records" box at the top: that's for nameserver glue records and does nothing for the site.
+3. **Save All Records.** Don't touch the NS and SOA rows.
 
-### After it's live
+### Troubleshooting
 
-- Check the share card: paste `https://balabas.be` into [opengraph.xyz](https://www.opengraph.xyz/) or a LinkedIn post draft.
-- `astro.config.mjs` has `site: 'https://balabas.be'`, which is used for canonical and OG URLs. Change it if the domain ever changes.
+- **balabas.be shows an ad/search page (e.g. qfind.net), or resolves to `103.224.182.250`.** That's Above's parking server. Check the nameservers in **Manage Domains**: they must be `dns1/dns2.abovedomains.com`, *not* `ns1/ns2.abovedomains.com`. To fix it, tick the domain → **Set DNS** → **DNS Hosting**. If they're already right, it's cached DNS and clears within a few hours.
+- **Check what the world sees:** [dnschecker.org](https://dnschecker.org/#A/balabas.be) should show `216.198.79.1`.
+- **Check the registry:** [DNS Belgium WHOIS](https://www.dnsbelgium.be/en/whois/info/balabas.be/details) shows the nameservers the `.be` registry actually has.
+- **Vercel says "Invalid Configuration".** Either the records above are wrong or missing, or DNS is still catching up after a change.
+
+### Keep it from lapsing
+
+- In Above → `balabas.be` → **Auto Renew**, make sure it's set to renew every year, not "Only Once". The card on file needs to be valid at renewal time.
+- Leave **Lock Status: Client Locked** on. It blocks unauthorised transfers.
+
+### Moving hosts later
+
+`public/_headers` is already there for Cloudflare Pages, so switching is mostly a matter of creating a Pages project (build `npm run build`, output `dist`) and repointing the two DNS records above.
+
+## After changing the domain or URL
+
+- `astro.config.mjs` has `site: 'https://balabas.be'`, which is used for the canonical and OG URLs. Update it if the domain ever changes.
+- Re-check the share card in [LinkedIn's Post Inspector](https://www.linkedin.com/post-inspector/). That also refreshes LinkedIn's cached preview.
