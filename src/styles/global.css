@@ -503,3 +503,57 @@ a:hover {
   opacity: 0.45;
   cursor: default;
 }
+
+/* ---------------------------------------------------------------
+   Copy-email links (src/scripts/copy-email.ts): "copied!" scribble
+   --------------------------------------------------------------- */
+.copy {
+  position: relative;
+}
+
+.copy__note {
+  position: absolute;
+  right: -14px;
+  bottom: 100%;
+  margin-bottom: -2px;
+  font-size: 26px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-8deg) scale(0.6);
+  transform-origin: left bottom;
+}
+
+.copy.is-copied .copy__note {
+  animation: copied 2.2s var(--ease-pop) both;
+}
+
+@keyframes copied {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.6);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1) translateY(-6px);
+  }
+}
+
+/* Reduced motion: animations are off globally, so just show it while copied. */
+@media (prefers-reduced-motion: reduce) {
+  .copy.is-copied .copy__note {
+    opacity: 1 !important;
+    transform: rotate(-8deg) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .copy__note {
+    right: 0;
+  }
+}

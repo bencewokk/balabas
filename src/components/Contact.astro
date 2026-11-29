@@ -23,7 +23,7 @@ const qrSvg = (
         <li class="copy" data-copy-holder>
           <Fragment set:html={obfuscatedLink(`mailto:${site.email}`, site.email, '', true, { 'data-copy-email': '' })} />
           <span class="note copy__note" aria-hidden="true">copied!</span>
-          <span class="visually-hidden" id="copy-email-hint">Copies the address to your clipboard</span>
+          <span class="visually-hidden" data-copy-hint>Copies the address to your clipboard</span>
           <span class="visually-hidden" aria-live="polite" data-copy-status></span>
         </li>
         <li><a href={site.github}>GitHub</a></li>
@@ -108,52 +108,6 @@ const qrSvg = (
     }
   }
 
-  /* ---- "copied!" scribble that pops up over the address ---- */
-  .copy {
-    position: relative;
-  }
-
-  .copy__note {
-    position: absolute;
-    right: -14px;
-    bottom: 100%;
-    margin-bottom: -2px;
-    font-size: 26px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transform: rotate(-8deg) scale(0.6);
-    transform-origin: left bottom;
-  }
-
-  .copy.is-copied .copy__note {
-    animation: copied 2.2s var(--ease-pop) both;
-  }
-
-  @keyframes copied {
-    0% {
-      opacity: 0;
-      transform: rotate(-14deg) scale(0.6);
-    }
-    12%,
-    80% {
-      opacity: 1;
-      transform: rotate(-8deg) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: rotate(-8deg) scale(1) translateY(-6px);
-    }
-  }
-
-  /* Reduced motion: no animation (global rule), so just show it while copied. */
-  @media (prefers-reduced-motion: reduce) {
-    .copy.is-copied .copy__note {
-      opacity: 1;
-      transform: rotate(-8deg);
-    }
-  }
-
   @media (max-width: 480px) {
     .contact__inner {
       padding-block: 80px 104px;
@@ -166,8 +120,5 @@ const qrSvg = (
       margin-top: 32px;
     }
 
-    .copy__note {
-      right: 0;
-    }
   }
 </style>

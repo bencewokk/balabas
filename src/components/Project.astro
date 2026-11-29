@@ -78,7 +78,12 @@ const titleId = `project-${p.id}`;
           {p.links.map((l) => {
             const cls = l.style === 'text' ? 'textlink' : 'btn';
             return l.href.startsWith('mailto:') ? (
-              <Fragment set:html={obfuscatedLink(l.href, l.label, cls)} />
+              <span class="copy" data-copy-holder>
+                <Fragment set:html={obfuscatedLink(l.href, l.label, cls, false, { 'data-copy-email': '' })} />
+                <span class="note copy__note" aria-hidden="true">copied!</span>
+                <span class="visually-hidden" data-copy-hint>Copies my email address to your clipboard</span>
+                <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+              </span>
             ) : (
               <a class={cls} href={l.href}>
                 {l.label}
@@ -214,6 +219,14 @@ const titleId = `project-${p.id}`;
 
   .project__note {
     margin-top: 22px;
+  }
+
+  /* "copied!" scribbled over the button's top-right corner, like a sticker */
+  .project__links :global(.copy__note) {
+    left: auto;
+    right: -18px;
+    bottom: calc(100% - 14px);
+    margin: 0;
   }
 
   /* ---- stacking ---- */

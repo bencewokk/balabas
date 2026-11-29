@@ -1,37 +1,45 @@
-// Clicking the contact email copies it and scribbles "copied!" next to it.
+// Any link marked [data-copy-email] copies its email address on click and
+// scribbles "copied!" (the .copy__note inside its [data-copy-holder]).
 // Falls back to the normal mailto link if the clipboard isn't available.
 export function initCopyEmail() {
-  const link = document.querySelector<HTMLAnchorElement>('[data-copy-email]');
-  const holder = link?.closest<HTMLElement>('[data-copy-holder]');
-  const status = holder?.querySelector<HTMLElement>('[data-copy-status]');
-  if (!link || !holder || !navigator.clipboard) return;
+  if (!navigator.clipboard) return;
 
-  const email = link.href.replace(/^mailto:/, '').split('?')[0];
-  link.title = 'Click to copy';
-  link.setAttribute('aria-describedby', 'copy-email-hint');
+  document.querySelectorAll<HTMLAnchorElement>('[data-copy-email]').forEach((link, i) => {
+    const holder = link.closest<HTMLElement>('[data-copy-holder]');
+    if (!holder) return;
+    const status = holder.querySelector<HTMLElement>('[data-copy-status]');
+    const hint = holder.querySelector<HTMLElement>('[data-copy-hint]');
 
-  let timer: number | undefined;
+    const email = decodeURIComponent(link.href.replace(/^mailto:/, '').split('?')[0]);
+    link.title = `Click to copy ${email}`;
+    if (hint) {
+      hint.id ||= `copy-hint-${i}`;
+      link.setAttribute('aria-describedby', hint.id);
+    }
 
-  link.addEventListener('click', (e) => {
-    // Let modified / middle clicks behave like a normal mailto link.
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+    let timer: number | undefined;
 
-    navigator.clipboard.writeText(decodeURIComponent(email)).then(
-      () => {
-        holder.classList.remove('is-copied');
-        void holder.offsetWidth; // restart the scribble animation on repeat clicks
-        holder.classList.add('is-copied');
-        if (status) status.textContent = 'Email address copied to clipboard';
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
+    link.addEventListener('click', (e) => {
+      // Let modified / middle clicks behave like a normal mailto link.
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+
+      navigator.clipboard.writeText(email).then(
+        () => {
           holder.classList.remove('is-copied');
-          if (status) status.textContent = '';
-        }, 2200);
-      },
-      () => {
-        window.location.href = link.href;
-      },
-    );
+          void holder.offsetWidth; // restart the scribble animation on repeat clicks
+          holder.classList.add('is-copied');
+          if (status) status.textContent = 'Email address copied to clipboard';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            holder.classList.remove('is-copied');
+            if (status) status.textContent = '';
+          }, 2200);
+        },
+        () => {
+          window.location.href = link.href;
+        },
+      );
+    });
   });
 }
