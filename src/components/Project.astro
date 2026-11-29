@@ -33,11 +33,51 @@ const titleId = `project-${p.id}`;
               sizes="(max-width: 860px) calc(100vw - 88px), 480px"
               class="frame__img"
             />
-          ) : (
+          ) : p.media.kind === 'chat' ? (
             <div class="chat" role="img" aria-label={p.media.label}>
               {p.media.messages.map((m) => (
                 <p class:list={['chat__msg', `chat__msg--${m.from}`]}>{m.text}</p>
               ))}
+            </div>
+          ) : (
+            <div class="scen" data-tabs>
+              <div class="scen__tabs" role="tablist" aria-label={p.media.label}>
+                {p.media.items.map((it, i) => (
+                  <button
+                    type="button"
+                    class="scen__tab"
+                    role="tab"
+                    id={`${p.id}-tab-${i}`}
+                    aria-controls={`${p.id}-panel-${i}`}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    tabindex={i === 0 ? 0 : -1}
+                  >
+                    {i + 1}. {it.tab}
+                  </button>
+                ))}
+              </div>
+              <div class="scen__panels">
+                {p.media.items.map((it, i) => (
+                  <div
+                    class:list={['scen__panel', { 'is-active': i === 0 }]}
+                    role="tabpanel"
+                    id={`${p.id}-panel-${i}`}
+                    aria-labelledby={`${p.id}-tab-${i}`}
+                  >
+                    <p class="scen__title">{it.title}</p>
+                    <p class="scen__you">
+                      <span class="scen__label">You text</span>
+                      {it.prompt}
+                    </p>
+                    {it.lines.map((l) => (
+                      <p class:list={['scen__line', { 'scen__line--us': l.highlight }]}>
+                        <strong>{l.name}:</strong>{' '}
+                        {l.text.split('`').map((part, j) => (j % 2 ? <code>{part}</code> : part))}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           )
         }
@@ -160,7 +200,123 @@ const titleId = `project-${p.id}`;
     align-self: flex-end;
   }
 
+  /* ---- tabbed scenarios (Sáfár) ---- */
+  .scen {
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .scen__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .scen__tab {
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 4px 10px;
+    border: var(--border-thin);
+    background: transparent;
+    color: #0b2e20; /* ink on the green frame: 7:1 */
+    cursor: pointer;
+  }
+
+  .scen__tab[aria-selected='true'] {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .scen__tab:hover:not([aria-selected='true']) {
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  /* All panels share one grid cell, so the card keeps the height of the
+     tallest one and doesn't jump when you switch tabs. */
+  .scen__panels {
+    display: grid;
+  }
+
+  :global(.js) .scen__panel {
+    grid-area: 1 / 1;
+  }
+
+  :global(.js) .scen__panel:not(.is-active) {
+    visibility: hidden;
+  }
+
+  /* Without JS the tabs can't switch, so show all three stacked instead. */
+  .scen__tabs {
+    display: none;
+  }
+
+  :global(.js) .scen__tabs {
+    display: flex;
+  }
+
+  .scen__panel + .scen__panel {
+    margin-top: 16px;
+  }
+
+  :global(.js) .scen__panel + .scen__panel {
+    margin-top: 0;
+  }
+
+  .scen__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scen__title {
+    font-weight: 800;
+    font-size: 15px;
+    color: #0b2e20;
+  }
+
+  .scen__you {
+    align-self: flex-end;
+    max-width: 88%;
+    background: var(--ink);
+    color: var(--card);
+    padding: 8px 12px;
+    border: var(--border-thin);
+  }
+
+  .scen__label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .scen__line {
+    padding: 8px 12px;
+    border: 2px dashed var(--ink);
+    background: var(--paper);
+  }
+
+  .scen__line--us {
+    border-style: solid;
+    background: var(--card);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .scen__line code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  /* Drawn "under" the card: shows around the edges, never across the text. */
   .project__circle {
+    z-index: -1;
     position: absolute;
     inset: -30px;
     width: calc(100% + 60px);

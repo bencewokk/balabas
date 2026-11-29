@@ -17,7 +17,19 @@ export type ProjectMedia =
   /** A screenshot inside the cutout. */
   | { kind: 'image'; src: ImageMetadata; alt: string }
   /** A fake chat exchange, drawn in HTML. `label` is what screen readers hear. */
-  | { kind: 'chat'; label: string; messages: ChatMessage[] };
+  | { kind: 'chat'; label: string; messages: ChatMessage[] }
+  /** Tabbed scenarios comparing two approaches. Wrap code in `backticks`. */
+  | { kind: 'scenarios'; label: string; items: Scenario[] };
+
+export type Scenario = {
+  /** Short tab label, e.g. "Laptop". */
+  tab: string;
+  title: string;
+  /** What you text, shown in a chat bubble after "You text:". */
+  prompt: string;
+  /** Each line starts with a bold name, then the text. */
+  lines: { name: string; text: string; highlight?: boolean }[];
+};
 
 export type ProjectLink = {
   label: string;
@@ -112,11 +124,57 @@ export const projects: Project[] = [
     tilt: -2,
     circled: true,
     media: {
-      kind: 'chat',
-      label: 'A Telegram chat. Sáfár asks: wants to run "git push" on zen, allow? I reply: allow.',
-      messages: [
-        { from: 'bot', text: 'Sáfár: wants to run "git push" on zen. allow?' },
-        { from: 'me', text: 'allow' },
+      kind: 'scenarios',
+      label: 'Three scenarios comparing Instinct and Sáfár',
+      items: [
+        {
+          tab: 'Laptop',
+          title: '“My laptop is acting up”',
+          prompt: '“My fan is going crazy and Zoom keeps freezing before my 2 PM call.”',
+          lines: [
+            {
+              name: 'Instinct',
+              text: "can't see your machine. It lives in the cloud, so it can only find troubleshooting articles or book a repair.",
+            },
+            {
+              name: 'Sáfár',
+              highlight: true,
+              text: 'spots a background app hogging 95% of the CPU and asks: “Quit CreativeCloudHelper and clear Zoom’s cache? Approve.” One tap, and the laptop cools down.',
+            },
+          ],
+        },
+        {
+          tab: 'Coding',
+          title: '“Build me a tool on my own data”',
+          prompt: '“Turn my 200 client CSVs into a dashboard I can filter by overdue invoices.”',
+          lines: [
+            {
+              name: 'Instinct',
+              text: "you'd upload 200 confidential files to its cloud and get back a static report, not a live tool.",
+            },
+            {
+              name: 'Sáfár',
+              highlight: true,
+              text: 'builds a local app wired to your `Clients\\` folder without uploading a single row, runs the tests and asks you to approve. It updates itself whenever a new CSV lands.',
+            },
+          ],
+        },
+        {
+          tab: 'Tickets',
+          title: "Instinct's own game: “Get me two tickets for Friday's show”",
+          prompt: "“Grab two tickets for Friday's show when they go on sale at 10.”",
+          lines: [
+            {
+              name: 'Instinct',
+              text: 'buys from a fresh automated browser in the cloud. Ticket sites distrust exactly that: CAPTCHAs, queues, blocked checkouts, and no passkey.',
+            },
+            {
+              name: 'Sáfár',
+              highlight: true,
+              text: 'buys from your own signed-in browser on your home connection, at a normal pace. At checkout, Windows Hello asks: “2 tickets, €84, Friday 20:00: approve?” To the site, it’s just you.',
+            },
+          ],
+        },
       ],
     },
   },

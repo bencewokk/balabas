@@ -4,10 +4,12 @@ import './reveal';
 import { initNav } from './nav';
 import { initTheme } from './theme';
 import { initCopyEmail } from './copy-email';
+import { initTabs } from './tabs';
 
 initNav();
 initTheme();
 initCopyEmail();
+initTabs();
 
 // ---- Doodle mode trigger: nav button or the "D" key ----
 const doodleBtn = document.querySelector<HTMLButtonElement>('[data-doodle-toggle]');
