@@ -9,8 +9,6 @@ import '@fontsource/libre-franklin/latin-ext-800.css';
 import '@fontsource/caveat/latin-600.css';
 import '@fontsource/caveat/latin-ext-600.css';
 import '../styles/global.css';
-// Vercel Web Analytics: cookieless page-view counts (no consent banner needed).
-import Analytics from '@vercel/analytics/astro';
 // Preload the heading weight so the big name doesn't reflow late.
 import franklin800 from '@fontsource/libre-franklin/files/libre-franklin-latin-800-normal.woff2?url';
 
@@ -72,7 +70,6 @@ const ogImage = new URL('/og.png', Astro.site);
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
-    <Analytics />
     <script>
       import '../scripts/main.ts';
     </script>

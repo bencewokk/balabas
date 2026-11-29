@@ -11,6 +11,7 @@
     "brand": "node scripts/brand-assets.mjs"
   },
   "dependencies": {
+    "@astrojs/vercel": "^11.0.22",
     "@fontsource/caveat": "^5.3.0",
     "@fontsource/libre-franklin": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
