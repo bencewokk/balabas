@@ -8,7 +8,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { site } from './site';
-import zenShot from '../assets/projects/zen.png';
+import meridShot from '../assets/projects/merid.png';
 import snackShot from '../assets/projects/snackandgo.png';
 
 export type ChatMessage = { from: 'bot' | 'me'; text: string };
@@ -62,21 +62,21 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: 'zen',
-    kicker: 'DESKTOP APP',
-    title: 'Zen',
+    id: 'merid',
+    kicker: 'HOSPITAL DATA LAYER',
+    title: 'Merid',
     description:
-      'Notion was expensive, so I made my own. A desktop app for deep work: block editor, quizzes, focus sessions and a PDF library, plus an AI agent that can run fully local on Ollama.',
-    tags: ['Tauri 2', 'React', 'TypeScript', 'Ollama'],
-    links: [{ label: 'get-zen.eu →', href: 'https://www.get-zen.eu/' }],
-    note: "started as a Python script, now it's a real app",
-    accent: '#4C6EF5',
-    accentText: '#3451D1',
+      "Hospitals don't have a data problem, they have an action problem. Merid connects a hospital's systems (patient record, nurse roster, beds, OR planning, pharmacy) into one live picture, so a short-staffed night or a missing bed shows up before it hurts. AI proposes, a person confirms. Hosted in Europe, built for GDPR and NEN 7510.",
+    tags: ['Go', 'SvelteKit', 'Postgres', 'Mistral'],
+    links: [{ label: 'merid.space →', href: 'https://merid.space' }],
+    note: 'patient data never leaves Europe',
+    accent: '#9F1D2D',
+    accentText: '#9F1D2D',
     tilt: -3,
     media: {
       kind: 'image',
-      src: zenShot,
-      alt: "Zen's home dashboard: a notes tree, a startup brief checklist, flashcard reviews due, deep work sessions, an action feed and a PDF library.",
+      src: meridShot,
+      alt: "Merid's live picture: six hospital systems (EHR, nurse roster, pharmacy, transfer office, transport desk, OR planning) feed one line, with wards hanging off it as clusters of beds. Two wards are flagged red for being a nurse short.",
     },
   },
   {
