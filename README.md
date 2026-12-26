@@ -1,8 +1,8 @@
 # balabas.be
 
-Personal site of Balabás Bence. Static Astro, plain CSS, no backend, and about 1 KB of client JS (the scroll-reveal observer).
+Personal site of Balabás Bence: a black wall with abstract watercolor painted live behind the text. Static Astro, plain CSS, no backend. The page itself ships about 3 KB of JS; the paint (three.js plus shaders, about 140 KB gzipped) is a separate download that starts once the page has settled.
 
-`design-reference.html` is the approved design prototype the site was built from.
+`design-reference.html` is the prototype of the first version (paper cutouts), kept for reference.
 
 ## Run it
 
@@ -19,30 +19,49 @@ Node 22+ (see `.nvmrc`).
 
 | What | Where |
 | --- | --- |
-| Project copy, chips, links, notes, colours | `src/data/projects.ts` |
+| Project copy, chips, links, notes, scenarios | `src/data/projects.ts` |
 | Email, GitHub, LinkedIn | `src/data/site.ts` |
 | Hero, About, Contact copy | `src/components/Hero.astro`, `About.astro`, `Contact.astro` |
-| Design tokens (colours, borders, shadow, fonts) | top of `src/styles/global.css` |
-| Scroll reveal script | `src/scripts/reveal.ts` |
-| Favicon + OG image generator | `scripts/brand-assets.mjs` → `public/` |
+| Design tokens (colours for warm and cool, fonts) | top of `src/styles/global.css` |
+| The paint | `src/paint/` |
+| Arrows, bulb, and when the paint loads | `src/scripts/look.ts` |
+| Favicon + share card generator | `scripts/brand-assets.mjs` → `public/` |
 
 ### Adding or editing a project
 
-Edit `src/data/projects.ts`. Numbering (01, 02…) and the left/right alternation follow the array order, so reordering is just moving an entry. Each field is documented in the `Project` type at the top of the file.
+Edit `src/data/projects.ts`. The left/right alternation follows the array order, so reordering is just moving an entry. Each field is documented in the `Project` type at the top of the file. `scene` picks which composition is painted behind it in the Shards and Ink looks.
 
-### Swapping a screenshot
+## The paint
 
-Replace the file in `src/assets/projects/` with one of the same name (or add a new one and import it at the top of `projects.ts`). Wide shots around 1600–2000px work best. Astro resizes them and serves WebP, so don't pre-optimise.
+Visitors step through five looks with the arrows next to the bulb, or with the left and right arrow keys. The bulb switches between a warm and a cool palette. Both choices are remembered. The first visit starts on "All four", and on warm or cool depending on the device's light or dark mode.
 
-They live in `src/assets/` rather than `public/` on purpose: Astro's `<Image>` only optimises images it can import.
+| Look | What it does |
+| --- | --- |
+| All four | One body of paint that turns from shards to stone to ribbon to ink as you scroll |
+| Shards | A loose composition per section |
+| Stone | One rock, fixed behind the page, that breaks open on the way down |
+| Ribbon | A folded strip running down the whole page, on the side the text isn't |
+| Ink | A cloud of pigment per section |
 
-### Regenerating the favicon / OG card
+| File in `src/paint/` | What's in it |
+| --- | --- |
+| `scenes.ts` | The compositions: shapes, colours, camera, slow movement |
+| `brush.ts` | Pigments (`INKS`, each with a warm and a cool version) and shape helpers |
+| `shaders.ts` | The watercolor itself: density, tinted shadows, bleeding, washes, outlines, grain |
+| `morph.ts` | Flying triangles between two compositions |
+| `index.ts` | Canvases, layout, the paint loop, the five looks |
 
-```bash
-npm run brand
-```
+Good to know:
 
-This rewrites `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and `og.png`. Text is turned into vector paths using the same fonts as the site, so no browser is needed.
+- The paint thins out behind anything inside `[data-words]` or marked `[data-thin]`, so text stays readable. New text needs one of those.
+- It is painted at about 10 frames a second on purpose, like hand-drawn animation, and only what is on screen. A device that can't keep up drops to fewer pixels and frames.
+- With reduced motion switched on, the paint holds still and "All four" changes state without the flying pieces. Without WebGL or JavaScript, the hero still stays.
+- `three` is pinned to 0.128. Later versions change how colours are handled, which would shift every pigment.
+
+### Regenerating images
+
+- `npm run stills` renders the hero stills that show before the live paint loads (`src/assets/paint/`). Run it after changing the `land` composition; the steps are at the top of `scripts/paint-stills.mjs`.
+- `npm run brand` rewrites the favicon set and `og.png` in `public/`. The share card uses the warm hero still, so run `stills` first.
 
 ## Deploy
 

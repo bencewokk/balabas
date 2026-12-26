@@ -1,41 +1,61 @@
 ---
 ---
 
-<header id="top" class="hero wrap">
-  <p class="hero__hello note" style="--tilt: -2deg">szia, hi, hoi</p>
+<header id="top" class="hero" data-scene="land">
+  <!-- A still of the painting: there from the first frame, and all you get
+       without WebGL. The live version fades in over it (src/paint). -->
+  <div class="hero__still" aria-hidden="true"></div>
 
-  <h1 class="hero__name">Balabás <span class="hl">Bence</span></h1>
-
-  <div class="hero__domain">
-    <p class="note">Balabás Be(nce) <span class="nowrap">→ balabas.be</span></p>
-    <svg class="marker hero__arrow" aria-hidden="true" viewBox="0 0 220 120" focusable="false">
-      <path pathLength="1" d="M10 100 C60 105 120 80 150 40 M132 44 L152 36 L156 58"></path>
-    </svg>
+  <div class="in">
+    <div class="hero__words" data-words>
+      <p class="note hero__hello">szia, hi, hoi</p>
+      <h1 class="hero__name">Balabás <span class="hl">Bence</span></h1>
+      <p class="hero__intro">Hungarian, studying Industrial Engineering at TU/e, and building stuff on the side.</p>
+      <p class="note hero__pun">Balabás Be(nce) <span class="nowrap">→ balabas.be</span></p>
+    </div>
   </div>
-
-  <p class="hero__intro">
-    Hungarian, studying Industrial Engineering at TU/e, and building stuff on the side.
-  </p>
 </header>
 
 <style>
   .hero {
+    --paint-w: 150vw;
+    --paint-x: -22vw;
+    --paint-y: 290px;
     position: relative;
-    padding-top: 72px;
-    padding-bottom: 96px;
+    padding-block: 22px 96vw;
+  }
+
+  .hero__still {
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    top: calc(-1 * var(--nav-h)); /* the painting starts behind the nav */
+    width: 100%;
+    height: 100svh;
+    background: url('../assets/paint/hero-warm-phone.webp') center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+    transition: opacity 0.7s ease;
+  }
+
+  :global([data-mood='cool']) .hero__still {
+    background-image: url('../assets/paint/hero-cool-phone.webp');
+  }
+
+  :global(.is-painted) .hero__still {
+    opacity: 0;
   }
 
   .hero__hello {
-    margin-bottom: 12px;
-    font-size: 28px;
     animation: rise 0.5s both;
   }
 
   .hero__name {
-    font-size: clamp(3.5rem, 2rem + 8vw, 7rem);
-    line-height: 0.95;
+    margin: 10px 0 0 -0.04em;
+    font-size: clamp(66px, 8.6vw, 132px);
+    line-height: 0.9;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     animation: rise 0.6s var(--ease-pop) both;
   }
 
@@ -44,83 +64,44 @@
   }
 
   .hero__intro {
-    margin-top: 28px;
-    max-width: 560px;
+    margin-top: 22px;
+    max-width: 23em;
     font-size: 20px;
     line-height: 1.5;
-    animation: rise 0.5s 1s both;
   }
 
-  /* The domain pun sits top-right on wide screens, arrow pointing back at the name. */
-  .hero__domain {
-    position: absolute;
-    right: var(--gutter);
-    top: 80px;
-    width: 260px;
-    animation: fade 0.4s 1.2s both;
-  }
-
-  .hero__domain .note {
-    --tilt: 4deg;
-    font-size: 24px;
-    text-align: right;
-    transform-origin: right center;
+  .hero__pun {
+    margin-top: 18px;
+    animation: fade 0.5s 0.9s both;
   }
 
   .nowrap {
     white-space: nowrap;
   }
 
-  .hero__arrow {
-    width: 220px;
-    height: 120px;
-    margin-left: auto;
-    margin-top: 2px;
-  }
-
-  .hero__arrow path {
-    stroke-dasharray: 1;
-    animation: draw 1s 1.4s both;
-  }
-
-  /* Below ~760px the name needs the full width, so the note drops into the flow
-     right under the name and the arrow flips to point up at it. */
-  @media (max-width: 760px) {
+  @media (min-width: 860px) {
     .hero {
-      padding-top: 40px;
-      padding-bottom: 72px;
+      --paint-w: 88vw;
+      --paint-x: 27vw;
+      --paint-y: -9vw;
+      padding-block: 7vw 19vw;
     }
 
-    .hero__intro {
-      font-size: 19px;
+    .hero__words {
+      grid-column: 1 / 7;
     }
 
-    .hero__domain {
-      position: relative;
-      right: auto;
-      top: auto;
-      width: auto;
-      margin-top: 22px;
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
+    .hero__name .hl {
+      display: table; /* always on its own line */
     }
 
-    .hero__domain .note {
-      --tilt: -3deg;
-      order: 2;
-      text-align: left;
-      transform-origin: left center;
-      padding-bottom: 6px;
+    .hero__still {
+      background-image: url('../assets/paint/hero-warm.webp');
+      background-position: right top;
     }
 
-    .hero__arrow {
-      order: 1;
-      flex: none;
-      width: 72px;
-      height: 64px;
-      margin: 0;
-      transform: scaleX(-1) rotate(-25deg);
+    :global([data-mood='cool']) .hero__still {
+      background-image: url('../assets/paint/hero-cool.webp');
     }
   }
 </style>

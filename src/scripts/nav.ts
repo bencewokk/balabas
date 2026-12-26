@@ -1,4 +1,4 @@
-// Sticky nav: turns into a solid strip once scrolled, and slides the yellow
+// Sticky nav: turns into a solid strip once scrolled, and slides the
 // highlighter under the link of the section you're currently reading.
 export function initNav() {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
@@ -38,8 +38,7 @@ export function initNav() {
     const y = window.scrollY;
     nav.classList.toggle('is-stuck', y > 4);
     if (Math.abs(y - lastY) > 6) {
-      const doodling = document.documentElement.classList.contains('is-doodling');
-      nav.classList.toggle('is-hidden', y > lastY && y > 160 && !doodling);
+      nav.classList.toggle('is-hidden', y > lastY && y > 160);
       lastY = y;
     }
 
@@ -84,7 +83,8 @@ export function initNav() {
     window.addEventListener(ev, unpin, { passive: true });
   }
 
-  nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+  // keyboard focus in the nav or the stepper beside it always brings both back
+  for (const el of [nav, nav.nextElementSibling]) el?.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', () => {
