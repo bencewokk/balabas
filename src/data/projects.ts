@@ -1,25 +1,9 @@
 /**
- * All project content lives here. Add, remove or reorder entries and the
- * Work section follows: numbering (01, 02…) and the left/right alternation
- * are derived from the order of this array.
- *
- * Screenshots: drop them in src/assets/projects/ and import them below.
- * Astro resizes them and serves WebP automatically. Keep them wide (~1600px+).
+ * All project content lives here. Add, remove or reorder entries and the Work
+ * section follows; the text alternates left and right by itself.
  */
-import type { ImageMetadata } from 'astro';
+import type { SceneName } from '../paint/scenes';
 import { site } from './site';
-import meridShot from '../assets/projects/merid.png';
-import snackShot from '../assets/projects/snackandgo.png';
-
-export type ChatMessage = { from: 'bot' | 'me'; text: string };
-
-export type ProjectMedia =
-  /** A screenshot inside the cutout. */
-  | { kind: 'image'; src: ImageMetadata; alt: string }
-  /** A fake chat exchange, drawn in HTML. `label` is what screen readers hear. */
-  | { kind: 'chat'; label: string; messages: ChatMessage[] }
-  /** Tabbed scenarios comparing two approaches. Wrap code in `backticks`. */
-  | { kind: 'scenarios'; label: string; items: Scenario[] };
 
 export type Scenario = {
   /** Short tab label, e.g. "Laptop". */
@@ -40,50 +24,36 @@ export type ProjectLink = {
 
 export interface Project {
   id: string;
-  /** Small label above the title, after the number: "DESKTOP APP". */
+  /** Small label above the title. */
   kicker: string;
   title: string;
-  /** Put the yellow highlighter behind the title. */
-  highlightTitle?: boolean;
   description: string;
   tags: string[];
   links?: ProjectLink[];
-  /** Red handwritten note under the text. Keep it under ~50 characters. */
+  /** Handwritten note under the text. Keep it under ~50 characters. */
   note?: string;
-  /** Accent fill (behind media) and an AA-safe darker shade for the kicker text. */
-  accent: string;
-  accentText: string;
-  /** Cutout rotation in degrees, keep between -3 and 3. */
-  tilt: number;
-  /** Draw a red marker circle around the cutout. */
-  circled?: boolean;
-  media: ProjectMedia;
+  /** Which composition is painted behind it, see src/paint/scenes.ts. */
+  scene: SceneName;
+  /** Tabbed scenarios comparing two approaches. Wrap code in `backticks`. */
+  scenarios?: { label: string; items: Scenario[] };
 }
 
 export const projects: Project[] = [
   {
     id: 'merid',
-    kicker: 'HOSPITAL DATA LAYER',
+    kicker: 'Hospital data layer',
     title: 'Merid',
     description:
       "Hospitals don't have a data problem, they have an action problem. Merid connects a hospital's systems (patient record, nurse roster, beds, OR planning, pharmacy) into one live picture, so a short-staffed night or a missing bed shows up before it hurts. AI proposes, a person confirms. Hosted in Europe, built for GDPR and NEN 7510.",
     tags: ['Go', 'SvelteKit', 'Postgres', 'Mistral'],
     links: [{ label: 'merid.space →', href: 'https://merid.space' }],
     note: 'patient data never leaves Europe',
-    accent: '#9F1D2D',
-    accentText: '#9F1D2D',
-    tilt: -3,
-    media: {
-      kind: 'image',
-      src: meridShot,
-      alt: "Merid's live picture: six hospital systems (EHR, nurse roster, pharmacy, transfer office, transport desk, OR planning) feed one line, with wards hanging off it as clusters of beds. Two wards are flagged red for being a nurse short.",
-    },
+    scene: 'pulse',
   },
   {
     id: 'snackandgo',
-    kicker: 'LIVE PLATFORM',
+    kicker: 'Live platform',
     title: 'SnackAndGo',
-    highlightTitle: true,
     description:
       'Food ordering for Eindhoven restaurants. We take 4%, where Uber Eats and Thuisbezorgd take 10–20%. Customers pay with iDEAL and the money goes straight to the restaurant. One codebase, first built for Hungary, now running in the Netherlands.',
     tags: ['TypeScript', 'MongoDB', 'Mollie Connect', 'iDEAL'],
@@ -96,18 +66,11 @@ export const projects: Project[] = [
       },
     ],
     note: 'Hungarian receipt rules (hi, NAV) sent us west',
-    accent: '#FF8A3D',
-    accentText: '#A8430A',
-    tilt: 2,
-    media: {
-      kind: 'image',
-      src: snackShot,
-      alt: 'The SnackAndGo homepage: "Fast, easy food ordering", with buttons for customers and venues and a big Order now button.',
-    },
+    scene: 'stripes',
   },
   {
     id: 'safar',
-    kicker: 'HOME SERVER · IN PROGRESS',
+    kicker: 'Home server, in progress',
     title: 'Sáfár',
     description:
       'Sáfár is old Hungarian for steward. Mine is an old Dell laptop turned into a home server that an AI agent runs: email, calendar, overnight jobs. Anything risky pings me on Telegram first and waits for my “allow”.',
@@ -119,12 +82,8 @@ export const projects: Project[] = [
       },
     ],
     note: 'Grok bot + Instinct on steroids. fails closed, promise',
-    accent: '#2FB380',
-    accentText: '#18704C',
-    tilt: -2,
-    circled: true,
-    media: {
-      kind: 'scenarios',
+    scene: 'frames',
+    scenarios: {
       label: 'Three scenarios comparing Instinct and Sáfár',
       items: [
         {

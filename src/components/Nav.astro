@@ -7,47 +7,32 @@ const links = [
 ---
 
 <div class="site-nav" data-nav>
-  <nav class="nav wrap" aria-label="Main">
-    <a class="nav__home" href="#top">balabas.be</a>
-
-    <div class="nav__right">
-      <!-- The yellow bar (::before) is moved under the active section's link by nav.ts -->
-      <ul class="nav__links" data-nav-links>
-        {links.map((l) => <li><a href={l.href} data-section={l.href.slice(1)}>{l.label}</a></li>)}
-      </ul>
-
-      <!-- Tools need JS, so they only show once it runs (html.js) -->
-      <div class="nav__tools">
-        <button
-          type="button"
-          class="tool"
-          data-doodle-toggle
-          aria-pressed="false"
-          aria-label="Doodle mode"
-          title="Doodle on the page (D)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path class="tool__tip" d="M4 15.5v4.5h4.5z"></path>
-            <path d="M15 4.5l4.5 4.5L9 19.5H4.5V15z M12.5 7l4.5 4.5"></path>
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="tool"
-          data-theme-toggle
-          aria-pressed="false"
-          aria-label="Blueprint mode"
-          title="Lights off: blueprint mode"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M9 16.5c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7z"></path>
-            <path d="M9.5 19.5h5 M10.5 22h3"></path>
-            <path class="tool__rays" d="M12 .5v1 M3 3l.8.8 M21 3l-.8.8 M.5 10h1.2 M22.3 10h1.2"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
+  <nav class="nav" aria-label="Main">
+    <a class="nav__home" href="#top" data-thin>balabas.be</a>
+    <!-- The bar (::before) is moved under the active section's link by nav.ts -->
+    <ul class="nav__links" data-nav-links data-thin>
+      {links.map((l) => <li><a href={l.href} data-section={l.href.slice(1)}>{l.label}</a></li>)}
+    </ul>
+    <button type="button" class="tool" data-mood-toggle aria-pressed="false" aria-label="Cool colours" title="Warm or cool colours">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M9 16.5c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7z"></path>
+        <path d="M9.5 19.5h5 M10.5 22h3"></path>
+        <path class="tool__rays" d="M12 .5v1 M3 3l.8.8 M21 3l-.8.8 M.5 10h1.2 M22.3 10h1.2"></path>
+      </svg>
+    </button>
   </nav>
+</div>
+
+<!-- Steps through the looks of the paint (look.ts). Beside the bulb on wide
+     screens, within thumb reach on phones. Needs JS, so hidden without it. -->
+<div class="look" role="group" aria-label="Background">
+  <button type="button" data-look-prev aria-label="Previous background" title="Left arrow key">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4.5 7.5 12l7.5 7.5"></path></svg>
+  </button>
+  <output data-look aria-live="polite">All four</output>
+  <button type="button" data-look-next aria-label="Next background" title="Right arrow key">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4.5l7.5 7.5L9 19.5"></path></svg>
+  </button>
 </div>
 
 <style>
@@ -55,57 +40,57 @@ const links = [
     position: sticky;
     top: 0;
     z-index: 60;
-    border-bottom: 3px solid transparent;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
+    transition: transform 0.3s ease;
   }
 
-  /* Once the page scrolls, the nav becomes a solid paper strip with an ink edge. */
-  .site-nav.is-stuck {
-    background: var(--paper);
-    border-bottom-color: var(--ink);
+  /* Once the page scrolls, text passes under it, so the wall closes in behind
+     it. It fades out at the bottom, so it never cuts the paint with a straight line. */
+  .site-nav::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -34px;
+    background: linear-gradient(var(--wall) 62%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .site-nav.is-stuck::before {
+    opacity: 1;
   }
 
   .nav {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px 16px;
-    min-height: calc(var(--nav-h) - 3px);
-    padding-block: 14px;
+    gap: 24px;
+    min-height: var(--nav-h);
+    max-width: var(--max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
   .nav a {
     text-decoration: none;
   }
 
-  .nav__home {
-    font-weight: 800;
-    font-size: 18px;
-  }
-
-  .nav__home:hover {
+  .nav a:hover {
     text-decoration-line: underline;
   }
 
-  .nav__right {
-    display: flex;
-    align-items: center;
-    gap: 24px;
+  .nav__home {
+    margin-right: auto;
+    font-weight: 800;
+    font-size: 19px;
   }
 
-  /* ---- section links + sliding highlighter ---- */
+  /* ---- section links + sliding bar ---- */
   .nav__links {
     position: relative;
     isolation: isolate;
     display: flex;
     gap: 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
   }
 
@@ -115,9 +100,9 @@ const links = [
     z-index: -1;
     left: 0;
     bottom: 3px;
-    height: 9px;
+    height: 10px;
     width: var(--hl-w, 0px);
-    background: var(--highlight);
+    background: var(--wash);
     transform: translateX(var(--hl-x, 0px)) skewX(-8deg);
     transition:
       transform 0.45s var(--ease-pop),
@@ -126,62 +111,53 @@ const links = [
 
   .nav__links a {
     display: inline-block;
-    padding: 4px 4px;
+    padding: 4px;
     margin: 0 -4px;
-  }
-
-  .nav__links a:hover {
-    text-decoration-line: underline;
   }
 
   .nav__links a[aria-current='true'] {
     text-decoration: none;
   }
 
-  /* ---- tool buttons ---- */
-  .nav__tools {
+  /* ---- bulb ---- */
+  .tool,
+  .look {
     display: none;
-    gap: 8px;
   }
 
-  :global(.js) .nav__tools {
-    display: flex;
+  :global(.js) .tool {
+    display: grid;
   }
 
   .tool {
-    display: grid;
+    flex: none;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
+    margin-left: calc(var(--look-w) + 10px); /* room for the stepper */
     padding: 0;
-    border: var(--border-thin);
-    background: var(--card);
-    color: var(--ink);
-    box-shadow: var(--shadow-xs);
+    border: var(--border);
+    background: var(--text);
+    color: var(--wall);
     cursor: pointer;
-    transition:
-      transform 0.1s ease,
-      box-shadow 0.1s ease;
-  }
-
-  .tool:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--shadow-ink);
-  }
-
-  .tool:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--shadow-ink);
   }
 
   .tool[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--wall);
+    color: var(--text);
+  }
+
+  .tool[aria-pressed='true'] .tool__rays {
+    display: none;
   }
 
   .tool svg {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .tool svg,
+  .look svg {
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -189,66 +165,114 @@ const links = [
     stroke-linejoin: round;
   }
 
-  .tool .tool__tip {
-    fill: var(--marker);
-    stroke: none;
+  /* ---- stepper ---- */
+  .site-nav,
+  .look {
+    --look-w: 172px;
   }
 
-  /* The lamp's light rays only show while it's "on" (paper mode). */
-  .tool[aria-pressed='true'] .tool__rays {
-    display: none;
+  :global(.js) .look {
+    display: flex;
   }
 
-  /* Phones: an intentional two-row layout (logo + tools, then links), so it
-     never wraps by accident when the phone's text size is bumped up. The strip
-     slides away while you scroll down and comes back when you scroll up. */
-  @media (max-width: 520px) {
-    .site-nav {
-      transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.3s ease;
+  .look {
+    position: fixed;
+    z-index: 61;
+    top: calc((var(--nav-h) - 44px) / 2);
+    right: calc(max(0px, (100% - var(--max)) / 2) + var(--gutter) + 54px);
+    align-items: center;
+    justify-content: space-between;
+    width: var(--look-w);
+    height: 44px;
+    border: var(--border);
+    background: var(--wall);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .look button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .look button:hover {
+    background: var(--text);
+    color: var(--wall);
+  }
+
+  .look svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.6;
+  }
+
+  .look output {
+    white-space: nowrap;
+  }
+
+  /* Phones: an intentional two-row nav (logo + bulb, then links), so it never
+     wraps by accident when the phone's text size is bumped up. It slides away
+     while you scroll down and comes back when you scroll up. */
+  @media (max-width: 859px) {
+    .site-nav.is-hidden {
+      transform: translateY(calc(-100% - 34px));
     }
 
-    .site-nav.is-hidden {
-      transform: translateY(-100%);
+    /* the stepper leaves and returns together with the nav */
+    .look {
+      transition: transform 0.3s ease;
+    }
+
+    .site-nav.is-hidden + .look {
+      transform: translateY(calc(100% + 24px));
     }
 
     .nav {
       display: grid;
       grid-template-columns: 1fr auto;
       grid-template-areas:
-        'home tools'
+        'home tool'
         'links links';
-      gap: 6px 12px;
-      padding-block: 10px 8px;
-    }
-
-    .nav__right {
-      display: contents;
+      gap: 2px 12px;
+      padding-block: 8px;
     }
 
     .nav__home {
       grid-area: home;
-      font-size: 17px;
-    }
-
-    .nav__tools {
-      grid-area: tools;
-      gap: 8px;
+      font-size: 18px;
     }
 
     .nav__links {
       grid-area: links;
-      gap: 20px;
-      font-size: 15px;
+      justify-self: start;
     }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .nav__links::before,
-    .site-nav {
-      transition: none;
+    .tool {
+      grid-area: tool;
+      width: 40px;
+      height: 40px;
+      margin-left: 0;
+    }
+
+    .look {
+      --look-w: 190px;
+      top: auto;
+      right: auto;
+      left: calc(50% - var(--look-w) / 2);
+      bottom: max(16px, env(safe-area-inset-bottom));
+      height: 50px;
+    }
+
+    .look button {
+      width: 52px;
+      height: 46px;
     }
   }
 </style>

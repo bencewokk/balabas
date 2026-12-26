@@ -1,52 +1,45 @@
 ---
 ---
 
-<section id="about" class="about wrap" aria-labelledby="about-title" data-reveal>
-  <div class="about__inner">
-    <h2 id="about-title" class="about__title">A bit about me</h2>
-    <p class="about__text">
-      From Miskolc, now in Eindhoven. I spent two years teaching kids Python and Godot, and I've delivered groceries
-      and picked orders in a warehouse. These days I'm on the other side of that, doing warehouse consulting at <a
-        href="https://www.dommelconsulting.nl/en/">Dommel</a>. Off the clock, I'm at the gym or out running, or
-      playing Cities: Skylines, Anno, R6 and Counter-Strike.
-    </p>
+<section id="about" class="about" aria-labelledby="about-title" data-scene="columns">
+  <div class="in">
+    <div class="about__words" data-words>
+      <h2 id="about-title">A bit about me</h2>
+      <p class="about__text">
+        From Miskolc, now in Eindhoven. I spent two years teaching kids Python and Godot, and I've delivered groceries
+        and picked orders in a warehouse. These days I'm on the other side of that, doing warehouse consulting at <a
+          href="https://www.dommelconsulting.nl/en/">Dommel</a>. Off the clock, I'm at the gym or out running, or
+        playing Cities: Skylines, Anno, R6 and Counter-Strike.
+      </p>
+    </div>
   </div>
 </section>
 
 <style>
-  .about__inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px 48px;
-    border-top: var(--border);
-    padding-block: 64px;
-  }
-
-  .about__title {
-    flex: 1 1 240px;
-    font-size: 40px;
-    line-height: 1.1;
-    font-weight: 800;
-    letter-spacing: -1px;
+  .about {
+    --paint-w: 150vw;
+    --paint-x: -34vw;
+    --paint-y: 260px;
+    position: relative;
+    padding-bottom: 74vw;
   }
 
   .about__text {
-    flex: 2 1 420px;
-    min-width: 0;
-    font-size: 18px;
-    line-height: 1.7;
+    margin-top: 18px;
+    max-width: 34em;
+    color: var(--soft);
   }
 
-  .about__text a {
-    font-weight: 600;
-  }
-
-  @media (max-width: 480px) {
-    .about__inner {
-      padding-block: 48px;
+  @media (min-width: 860px) {
+    .about {
+      --paint-w: 84vw;
+      --paint-x: -19vw;
+      --paint-y: -13vw;
+      padding-block: 7vw 20vw;
     }
-    .about__title {
-      font-size: 34px;
+
+    .about__words {
+      grid-column: 7 / -1;
     }
   }
 </style>

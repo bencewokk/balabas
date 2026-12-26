@@ -36,7 +36,7 @@ const ogImage = new URL('/og.png', Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F3EEE3" />
+    <meta name="theme-color" content="#060606" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -49,29 +49,30 @@ const ogImage = new URL('/og.png', Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Balabás Bence, with a yellow highlighter on Bence, and a red marker note: balabas.be" />
+    <meta property="og:image:alt" content="Balabás Bence in large letters on black, next to abstract watercolor shapes in warm colours" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preload" href={franklin800} as="font" type="font/woff2" crossorigin />
 
-    <!-- Runs before paint: flags JS (so reveals can hide content safely) and
-         applies a saved blueprint theme without a flash of paper. -->
+    <!-- Runs before first paint: flags JS (so reveals can hide content safely)
+         and picks warm or cool: the saved choice, else the device's own mode. -->
     <script is:inline>
       (function () {
         var root = document.documentElement;
+        var mood = null;
         root.classList.add('js');
         try {
-          if (localStorage.getItem('theme') === 'blueprint') {
-            root.dataset.theme = 'blueprint';
-            document.querySelector('meta[name="theme-color"]').content = '#1C3A6B';
-          }
+          mood = localStorage.getItem('mood');
         } catch (e) {}
+        root.dataset.mood = mood || (matchMedia('(prefers-color-scheme: dark)').matches ? 'cool' : 'warm');
       })();
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <slot />
+    <div id="page">
+      <slot />
+    </div>
     <Analytics />
     <script>
       import '../scripts/main.ts';

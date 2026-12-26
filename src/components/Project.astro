@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import type { Project } from '../data/projects';
 import { obfuscatedLink } from '../lib/obfuscate';
 
@@ -9,368 +8,137 @@ interface Props {
 }
 
 const { project: p, index } = Astro.props;
-const num = String(index + 1).padStart(2, '0');
-const flip = index % 2 === 1;
-const noteTilt = index % 2 === 0 ? -2 : 2;
 const titleId = `project-${p.id}`;
 ---
 
-<article
-  class:list={['project', { 'project--flip': flip }]}
-  aria-labelledby={titleId}
-  data-reveal
-  style={`--accent: ${p.accent}; --accent-text: ${p.accentText}`}
->
-  <div class="project__media">
-    <div class="cutout cut" style={`--r: ${p.tilt}deg; --delay: ${0.1 + index * 0.05}s`}>
-      <div class="frame">
-        {
-          p.media.kind === 'image' ? (
-            <Image
-              src={p.media.src}
-              alt={p.media.alt}
-              widths={[480, 720, 960, 1200]}
-              sizes="(max-width: 860px) calc(100vw - 88px), 480px"
-              class="frame__img"
-            />
-          ) : p.media.kind === 'chat' ? (
-            <div class="chat" role="img" aria-label={p.media.label}>
-              {p.media.messages.map((m) => (
-                <p class:list={['chat__msg', `chat__msg--${m.from}`]}>{m.text}</p>
+<article class:list={['project', { 'project--right': index % 2 === 1 }]} aria-labelledby={titleId} data-scene={p.scene} data-reveal>
+  <div class="in">
+    <div class="project__words" data-words>
+      <p class="project__kicker">{p.kicker}</p>
+      <h3 class="project__title" id={titleId}>{p.title}</h3>
+      <p class="project__desc">{p.description}</p>
+
+      <ul class="project__tags" aria-label="Built with">
+        {p.tags.map((t) => <li class="chip">{t}</li>)}
+      </ul>
+
+      {
+        p.scenarios && (
+          <div class="scen" data-tabs>
+            <div class="scen__tabs" role="tablist" aria-label={p.scenarios.label}>
+              {p.scenarios.items.map((it, i) => (
+                <button
+                  type="button"
+                  class="scen__tab"
+                  role="tab"
+                  id={`${p.id}-tab-${i}`}
+                  aria-controls={`${p.id}-panel-${i}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  {it.tab}
+                </button>
               ))}
             </div>
-          ) : (
-            <div class="scen" data-tabs>
-              <div class="scen__tabs" role="tablist" aria-label={p.media.label}>
-                {p.media.items.map((it, i) => (
-                  <button
-                    type="button"
-                    class="scen__tab"
-                    role="tab"
-                    id={`${p.id}-tab-${i}`}
-                    aria-controls={`${p.id}-panel-${i}`}
-                    aria-selected={i === 0 ? 'true' : 'false'}
-                    tabindex={i === 0 ? 0 : -1}
-                  >
-                    {i + 1}. {it.tab}
-                  </button>
-                ))}
-              </div>
-              <div class="scen__panels">
-                {p.media.items.map((it, i) => (
-                  <div
-                    class:list={['scen__panel', { 'is-active': i === 0 }]}
-                    role="tabpanel"
-                    id={`${p.id}-panel-${i}`}
-                    aria-labelledby={`${p.id}-tab-${i}`}
-                  >
-                    <p class="scen__title">{it.title}</p>
-                    <p class="scen__you">
-                      <span class="scen__label">You text</span>
-                      {it.prompt}
+            <div class="scen__panels">
+              {p.scenarios.items.map((it, i) => (
+                <div
+                  class:list={['scen__panel', { 'is-active': i === 0 }]}
+                  role="tabpanel"
+                  id={`${p.id}-panel-${i}`}
+                  aria-labelledby={`${p.id}-tab-${i}`}
+                >
+                  <p class="scen__title">{it.title}</p>
+                  <p class="scen__you">
+                    <span class="visually-hidden">You text:</span>
+                    {it.prompt}
+                  </p>
+                  {it.lines.map((l) => (
+                    <p class:list={['scen__line', { 'scen__line--us': l.highlight }]}>
+                      <strong>{l.name}:</strong>{' '}
+                      {l.text.split('`').map((part, j) => (j % 2 ? <code>{part}</code> : part))}
                     </p>
-                    {it.lines.map((l) => (
-                      <p class:list={['scen__line', { 'scen__line--us': l.highlight }]}>
-                        <strong>{l.name}:</strong>{' '}
-                        {l.text.split('`').map((part, j) => (j % 2 ? <code>{part}</code> : part))}
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ))}
             </div>
-          )
-        }
-      </div>
-      {
-        p.circled && (
-          <svg
-            class="marker project__circle"
-            aria-hidden="true"
-            focusable="false"
-            viewBox="0 0 400 300"
-            preserveAspectRatio="none"
-          >
-            <path
-              pathLength="1"
-              d="M200 12 C340 0 395 90 380 170 C365 260 220 300 110 280 C20 262 0 170 30 100 C60 30 150 10 230 16"
-            />
-          </svg>
+          </div>
         )
       }
+
+      {
+        p.links && p.links.length > 0 && (
+          <div class="project__links">
+            {p.links.map((l) => {
+              const cls = l.style === 'text' ? 'textlink' : 'btn';
+              return l.href.startsWith('mailto:') ? (
+                <span class="copy" data-copy-holder>
+                  <Fragment set:html={obfuscatedLink(l.href, l.label, cls, false, { 'data-copy-email': '' })} />
+                  <span class="note copy__note" aria-hidden="true">copied!</span>
+                  <span class="visually-hidden" data-copy-hint>Copies my email address to your clipboard</span>
+                  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+                </span>
+              ) : (
+                <a class={cls} href={l.href}>
+                  {l.label}
+                </a>
+              );
+            })}
+          </div>
+        )
+      }
+
+      {p.note && <p class="note project__note">{p.note}</p>}
     </div>
-  </div>
-
-  <div class="project__body">
-    <p class="project__kicker">{num} — {p.kicker}</p>
-    <h3 class="project__title" id={titleId}>
-      {p.highlightTitle ? <span class="hl">{p.title}</span> : p.title}
-    </h3>
-    <p class="project__desc">{p.description}</p>
-
-    <ul class="project__tags" aria-label="Built with">
-      {p.tags.map((t) => <li class="chip">{t}</li>)}
-    </ul>
-
-    {
-      p.links && p.links.length > 0 && (
-        <div class="project__links">
-          {p.links.map((l) => {
-            const cls = l.style === 'text' ? 'textlink' : 'btn';
-            return l.href.startsWith('mailto:') ? (
-              <span class="copy" data-copy-holder>
-                <Fragment set:html={obfuscatedLink(l.href, l.label, cls, false, { 'data-copy-email': '' })} />
-                <span class="note copy__note" aria-hidden="true">copied!</span>
-                <span class="visually-hidden" data-copy-hint>Copies my email address to your clipboard</span>
-                <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-              </span>
-            ) : (
-              <a class={cls} href={l.href}>
-                {l.label}
-              </a>
-            );
-          })}
-        </div>
-      )
-    }
-
-    {p.note && <p class="note project__note" style={`--tilt: ${noteTilt}deg`}>{p.note}</p>}
   </div>
 </article>
 
 <style>
+  /* Phones: the gap under each project is where the paint gets to itself. */
   .project {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 48px 64px;
-  }
-
-  .project--flip .project__media {
-    order: 2;
-  }
-
-  /* ---- cutout + media ---- */
-  .project__media {
+    --paint-w: 160vw;
+    --paint-x: -30vw;
+    --paint-y: -96vw;
     position: relative;
+    padding-bottom: 78vw;
   }
 
-  .cutout {
-    position: relative;
-  }
-
-  .frame {
-    border: var(--border-thin);
-    background: var(--accent);
-    overflow: hidden;
-  }
-
-  .frame__img {
-    width: 100%;
-    height: auto;
-  }
-
-  .chat {
-    min-height: 240px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    padding: 24px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.45;
-  }
-
-  .chat__msg {
-    max-width: 280px;
-    padding: 8px 12px;
-    border: var(--border-thin);
-  }
-
-  .chat__msg--bot {
-    background: var(--card);
-    color: var(--ink);
-    align-self: flex-start;
-  }
-
-  .chat__msg--me {
-    background: var(--ink);
-    color: var(--card);
-    align-self: flex-end;
-  }
-
-  /* ---- tabbed scenarios (Sáfár) ---- */
-  .scen {
-    padding: 14px;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--ink);
-  }
-
-  .scen__tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .scen__tab {
-    font: inherit;
-    font-weight: 600;
-    font-size: 13px;
-    padding: 4px 10px;
-    border: var(--border-thin);
-    background: transparent;
-    color: #0b2e20; /* ink on the green frame: 7:1 */
-    cursor: pointer;
-  }
-
-  .scen__tab[aria-selected='true'] {
-    background: var(--card);
-    color: var(--ink);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .scen__tab:hover:not([aria-selected='true']) {
-    background: rgb(255 255 255 / 0.35);
-  }
-
-  /* All panels share one grid cell, so the card keeps the height of the
-     tallest one and doesn't jump when you switch tabs. */
-  .scen__panels {
-    display: grid;
-  }
-
-  :global(.js) .scen__panel {
-    grid-area: 1 / 1;
-  }
-
-  :global(.js) .scen__panel:not(.is-active) {
-    visibility: hidden;
-  }
-
-  /* Without JS the tabs can't switch, so show all three stacked instead. */
-  .scen__tabs {
-    display: none;
-  }
-
-  :global(.js) .scen__tabs {
-    display: flex;
-  }
-
-  .scen__panel + .scen__panel {
-    margin-top: 16px;
-  }
-
-  :global(.js) .scen__panel + .scen__panel {
-    margin-top: 0;
-  }
-
-  .scen__panel {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .scen__title {
-    font-weight: 800;
-    font-size: 15px;
-    color: #0b2e20;
-  }
-
-  .scen__you {
-    align-self: flex-end;
-    max-width: 88%;
-    background: var(--ink);
-    color: var(--card);
-    padding: 8px 12px;
-    border: var(--border-thin);
-  }
-
-  .scen__label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    opacity: 0.75;
-  }
-
-  .scen__line {
-    padding: 8px 12px;
-    border: 2px dashed var(--ink);
-    background: var(--paper);
-  }
-
-  .scen__line--us {
-    border-style: solid;
-    background: var(--card);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .scen__line code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.92em;
-  }
-
-  /* Drawn "under" the card: shows around the edges, never across the text. */
-  .project__circle {
-    z-index: -1;
-    position: absolute;
-    inset: -30px;
-    width: calc(100% + 60px);
-    height: calc(100% + 60px);
-    max-width: none;
-  }
-
-  /* ---- text ---- */
   .project__kicker {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 2px;
-    color: var(--accent-text);
-  }
-
-  /* On blueprint paper, a lightened accent (6:1+ on the blue) */
-  :global([data-theme='blueprint']) .project__kicker {
-    color: color-mix(in srgb, var(--accent) 45%, white);
+    color: var(--soft);
   }
 
   .project__title {
-    margin: 8px 0 16px;
-    font-size: 56px;
-    line-height: 1.05;
+    margin: 4px 0 16px;
+    font-size: clamp(44px, 5.4vw, 76px);
+    line-height: 1;
     font-weight: 800;
-    letter-spacing: -2px;
+    letter-spacing: -0.03em;
   }
 
   .project__desc {
-    font-size: 18px;
-    line-height: 1.6;
+    max-width: 34em;
+    color: var(--soft);
   }
 
   .project__tags {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
+    margin-top: 20px;
   }
 
   .project__links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
+    gap: 14px 24px;
     margin-top: 24px;
   }
 
   .project__links :global(.textlink) {
     font-weight: 600;
-    font-size: 16px;
-    line-height: 1.4;
   }
 
   .project__note {
@@ -381,48 +149,119 @@ const titleId = `project-${p.id}`;
   .project__links :global(.copy__note) {
     left: auto;
     right: -18px;
-    bottom: calc(100% - 14px);
+    bottom: calc(100% - 10px);
     margin: 0;
   }
 
-  /* ---- stacking ---- */
-  @media (max-width: 860px) {
-    .project {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 40px;
-    }
-
-    .project--flip .project__media {
-      order: 0;
-    }
-
-    .project__media {
-      max-width: 560px;
-      /* leave room for the hard shadow + tilt */
-      margin-right: 10px;
-    }
+  /* ---- tabbed scenarios (Sáfár) ---- */
+  .scen {
+    margin-top: 28px;
+    max-width: 35em;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  @media (max-width: 480px) {
-    .project__title {
-      font-size: 44px;
-      letter-spacing: -1.5px;
+  .scen__tabs {
+    display: none;
+    gap: 22px;
+    margin-bottom: 14px;
+  }
+
+  :global(.js) .scen__tabs {
+    display: flex;
+  }
+
+  .scen__tab {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--soft);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .scen__tab:hover {
+    color: var(--text);
+  }
+
+  .scen__tab[aria-selected='true'] {
+    border-color: var(--mark);
+    color: var(--text);
+  }
+
+  /* All panels share one grid cell, so the height is that of the tallest one
+     and nothing jumps when you switch tabs. Without JS they simply stack. */
+  .scen__panels {
+    display: grid;
+    gap: 28px;
+  }
+
+  :global(.js) .scen__panel {
+    grid-area: 1 / 1;
+  }
+
+  :global(.js) .scen__panel:not(.is-active) {
+    visibility: hidden;
+  }
+
+  .scen__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .scen__title {
+    font-weight: 800;
+    font-size: 18px;
+  }
+
+  .scen__you {
+    align-self: flex-start;
+    background: var(--text);
+    color: var(--wall);
+    padding: 10px 14px;
+  }
+
+  .scen__line {
+    color: var(--soft);
+  }
+
+  .scen__line--us {
+    color: var(--text);
+  }
+
+  .scen__line--us strong {
+    color: var(--mark);
+  }
+
+  .scen__line code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  @media (min-width: 860px) {
+    .project {
+      --paint-w: 92vw;
+      --paint-x: 25vw;
+      --paint-y: -19vw;
+      padding-bottom: 20vw;
     }
 
-    .project__desc {
-      font-size: 17px;
+    .project__words {
+      grid-column: 1 / 7;
     }
 
-    .chat {
-      min-height: 200px;
-      padding: 18px;
-      font-size: 13px;
+    .project--right {
+      --paint-w: 84vw;
+      --paint-x: -21vw;
+      --paint-y: -16vw;
     }
 
-    .project__circle {
-      inset: -18px;
-      width: calc(100% + 36px);
-      height: calc(100% + 36px);
+    .project--right .project__words {
+      grid-column: 7 / -1;
     }
   }
 </style>
